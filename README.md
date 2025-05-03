@@ -13,3 +13,12 @@ npm run dev
 ```
 
 Then open http://localhost:3000.
+
+## Checks
+
+```
+npm run lint
+npm run typecheck
+```
+
+`npm run format` fixes the formatting for you.
