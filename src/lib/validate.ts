@@ -1,0 +1,96 @@
+import { isDate, isTime, today } from "./dates";
+import { isKind, type Kind } from "./kinds";
+import { parsePkr } from "./money";
+
+export const LIMITS = {
+  options: 8,
+  title: 80,
+  name: 40,
+  note: 300,
+  place: 120,
+  cost: 1_000_000,
+};
+
+/** What someone typed, before any checks. */
+export type OptionInput = Record<"kind" | "title" | "place" | "date" | "time" | "cost", string>;
+export type PlanInput = { title: string; hostName: string; note: string; options: OptionInput[] };
+
+/** What is safe to save. */
+export type NewOption = {
+  kind: Kind;
+  title: string;
+  place: string;
+  date: string;
+  time: string;
+  cost: number;
+};
+export type NewPlan = { title: string; hostName: string; note: string; options: NewOption[] };
+
+/** Messages by field name, such as "title" or "options.0.date". */
+export type Errors = Record<string, string>;
+export type Checked<T> = { ok: true; value: T } | { ok: false; errors: Errors };
+
+/** One line of text without invisible characters that could disguise it. */
+export function cleanLine(text: string): string {
+  return text
+    .normalize("NFC")
+    .replace(/[\p{Cc}\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function text(errors: Errors, field: string, value: string, max: number, missing?: string): string {
+  const clean = cleanLine(value);
+  if (!clean && missing) errors[field] = missing;
+  if (clean.length > max) errors[field] = `Keep this under ${max} letters.`;
+  return clean;
+}
+
+export function isBlank(option: OptionInput): boolean {
+  return ![option.title, option.place, option.date, option.time, option.cost].some((v) => v.trim());
+}
+
+export function checkOption(input: OptionInput, now?: number): Checked<NewOption> {
+  const errors: Errors = {};
+  const title = text(errors, "title", input.title, LIMITS.title, "What would you do?");
+  const place = text(errors, "place", input.place, LIMITS.place);
+  const kind = isKind(input.kind) ? input.kind : "other";
+  if (!isDate(input.date)) errors.date = "Pick a date.";
+  else if (input.date < today(now)) errors.date = "This date has already passed.";
+  if (!isTime(input.time)) errors.time = "Pick a time.";
+  const cost = parsePkr(input.cost);
+  if (cost === null) errors.cost = "Write an amount like 1500, or 0 if it is free.";
+  else if (cost > LIMITS.cost) errors.cost = "That is too much for one person.";
+  if (Object.keys(errors).length > 0 || cost === null) return { ok: false, errors };
+  return { ok: true, value: { kind, title, place, date: input.date, time: input.time, cost } };
+}
+
+export function checkPlan(input: PlanInput, now?: number): Checked<NewPlan> {
+  const errors: Errors = {};
+  const title = text(errors, "title", input.title, LIMITS.title, "Give your plan a name.");
+  const hostName = text(
+    errors,
+    "hostName",
+    input.hostName,
+    LIMITS.name,
+    "Tell friends who you are.",
+  );
+  const note = text(errors, "note", input.note, LIMITS.note);
+  const options: NewOption[] = [];
+  let filled = 0;
+  for (const [index, option] of input.options.entries()) {
+    if (isBlank(option)) continue;
+    filled++;
+    const checked = checkOption(option, now);
+    if (checked.ok) options.push(checked.value);
+    else {
+      for (const [field, message] of Object.entries(checked.errors)) {
+        errors[`options.${index}.${field}`] = message;
+      }
+    }
+  }
+  if (filled < 2) errors.options = "Add at least two options, so there is something to vote on.";
+  if (filled > LIMITS.options) errors.options = `Keep it to ${LIMITS.options} options.`;
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  return { ok: true, value: { title, hostName, note, options } };
+}
