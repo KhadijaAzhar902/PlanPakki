@@ -1,0 +1,32 @@
+import { expect, test } from "vitest";
+import { getPlan, isHost } from "@/lib/plans";
+import { bowling, chai, savePlan, testDb } from "./helpers";
+
+test("loads a plan with its options in order", async () => {
+  const { plan } = await savePlan(await testDb());
+  expect(plan).toMatchObject({ title: "Weekend scene", hostName: "Sana", note: "Be on time" });
+  expect(plan.options).toMatchObject([chai, bowling]);
+});
+
+test("an unknown or malformed link finds nothing", async () => {
+  const db = await testDb();
+  expect(await getPlan(db, "aaaaaaaaaa")).toBeNull();
+  expect(await getPlan(db, "' OR 1=1 --")).toBeNull();
+});
+
+test("only the right token is the host, and only of that plan", async () => {
+  const db = await testDb();
+  const mine = await savePlan(db);
+  const other = await savePlan(db);
+  expect(await isHost(db, mine.plan, mine.hostToken)).toBe(true);
+  expect(await isHost(db, mine.plan, other.hostToken)).toBe(false);
+  expect(await isHost(db, mine.plan, undefined)).toBe(false);
+});
+
+test("the host token is never stored or loaded in plain text", async () => {
+  const db = await testDb();
+  const { plan, hostToken } = await savePlan(db);
+  const { rows } = await db.execute("SELECT * FROM plans");
+  expect(JSON.stringify(rows)).not.toContain(hostToken);
+  expect(JSON.stringify(plan)).not.toMatch(/hash|token/i);
+});
