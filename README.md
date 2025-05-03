@@ -19,6 +19,7 @@ Then open http://localhost:3000.
 ```
 npm run lint
 npm run typecheck
+npm test
 ```
 
 `npm run format` fixes the formatting for you.
