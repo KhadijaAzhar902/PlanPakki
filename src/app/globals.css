@@ -144,3 +144,40 @@ a {
 .wide {
   width: 100%;
 }
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.field label,
+.label {
+  font-weight: 700;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.error {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  color: inherit;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--red);
+}
