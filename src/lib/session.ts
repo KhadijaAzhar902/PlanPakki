@@ -24,6 +24,10 @@ export async function rememberHost(slug: string, token: string) {
   await remember(`host_${slug}`, token);
 }
 
+export async function rememberVoter(slug: string, token: string) {
+  await remember(`voter_${slug}`, token);
+}
+
 export async function hostToken(plan: Plan): Promise<string | null> {
   const token = (await cookies()).get(`host_${plan.slug}`)?.value;
   return token && (await isHost(await getDb(), plan, token)) ? token : null;

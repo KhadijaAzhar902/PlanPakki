@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CopyLink } from "@/components/CopyLink";
-import { Ticket } from "@/components/Ticket";
+import { VoteForm } from "@/components/VoteForm";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { getOrigin } from "@/lib/origin";
 import { hostToken, loadPlan } from "@/lib/session";
@@ -39,9 +39,7 @@ export default async function PlanPage({ params }: Props) {
           </details>
         </section>
       )}
-      {plan.options.map((option) => (
-        <Ticket key={option.id} option={option} />
-      ))}
+      <VoteForm slug={plan.slug} options={plan.options} name={token ? plan.hostName : undefined} />
     </main>
   );
 }
