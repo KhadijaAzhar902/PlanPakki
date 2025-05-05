@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { checkOption, checkPlan, cleanLine, LIMITS } from "@/lib/validate";
+import { checkOption, checkPlan, checkVote, cleanLine, LIMITS } from "@/lib/validate";
 
 const NOW = Date.parse("2027-05-03T12:00:00Z");
 const chai = {
@@ -63,4 +63,19 @@ test("an unknown kind becomes other", () => {
 test("removes characters that could disguise a name but keeps Urdu", () => {
   expect(cleanLine("Sa\u202ena\n\u200b ")).toBe("Sa na");
   expect(cleanLine(" ثنا  خان ")).toBe("ثنا خان");
+});
+
+test("a blank answer counts as a no", () => {
+  const checked = checkVote({ name: " Ali ", answers: { a: "yes", b: "" } }, ["a", "b"]);
+  expect(checked).toEqual({ ok: true, value: { name: "Ali", answers: { a: "yes", b: "no" } } });
+});
+
+test("a vote needs a name and at least one answer", () => {
+  const checked = checkVote({ name: "", answers: { c: "yes" } }, ["a", "b"]);
+  expect(checked.ok ? [] : Object.keys(checked.errors)).toEqual(["name", "answers"]);
+});
+
+test("an unknown answer counts as a no", () => {
+  const checked = checkVote({ name: "Ali", answers: { a: "definitely" } }, ["a"]);
+  expect(checked).toMatchObject({ value: { answers: { a: "no" } } });
 });
