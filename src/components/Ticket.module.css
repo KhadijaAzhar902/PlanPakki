@@ -41,3 +41,13 @@
   gap: 0 1rem;
   font-weight: 700;
 }
+
+.badge {
+  justify-self: start;
+  padding: 0 0.75rem;
+  color: var(--on-pink);
+  background: var(--pink);
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
