@@ -2,6 +2,7 @@ import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { getDb } from "./db";
 import { getPlan, isHost, type Plan } from "./plans";
+import { findVoter } from "./votes";
 
 const HALF_A_YEAR = 180 * 24 * 60 * 60;
 
@@ -26,6 +27,11 @@ export async function rememberHost(slug: string, token: string) {
 
 export async function rememberVoter(slug: string, token: string) {
   await remember(`voter_${slug}`, token);
+}
+
+/** The id of the friend who is voting from this browser. */
+export async function voterId(plan: Plan): Promise<string | null> {
+  return findVoter(await getDb(), plan, (await cookies()).get(`voter_${plan.slug}`)?.value);
 }
 
 export async function hostToken(plan: Plan): Promise<string | null> {

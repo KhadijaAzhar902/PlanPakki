@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import type { Answer } from "@/lib/answers";
 import type { Plan } from "@/lib/plans";
 import { LIMITS } from "@/lib/validate";
-import { addVote, getVoters } from "@/lib/votes";
+import { addVote, changeVote, findVoter, getVoters } from "@/lib/votes";
 import { savePlan, testDb } from "./helpers";
 
 /** Answers for the options of a plan, in order. */
@@ -56,4 +56,36 @@ test("a plan has room for a limited number of friends", async () => {
   await Promise.all(Array.from({ length: LIMITS.voters }, (_, index) => vote(`Friend ${index}`)));
   expect(await vote("One too many")).toEqual({ refused: "full" });
   expect(await getVoters(db, plan)).toHaveLength(LIMITS.voters);
+});
+
+test("a friend can change their name and answers", async () => {
+  const db = await testDb();
+  const { plan } = await savePlan(db);
+  const added = await addVote(db, plan, { name: "Ali", answers: answers(plan, "yes", "no") });
+  const id = await findVoter(db, plan, "token" in added ? added.token : "");
+  expect(id).not.toBeNull();
+  const vote = { name: "ali K.", answers: answers(plan, "no", "maybe") };
+  expect(await changeVote(db, plan, id ?? "", vote)).toEqual({});
+  expect(await getVoters(db, plan)).toEqual([{ id, ...vote }]);
+});
+
+test("a friend cannot take the name of another", async () => {
+  const db = await testDb();
+  const { plan } = await savePlan(db);
+  await addVote(db, plan, { name: "Zara", answers: {} });
+  const added = await addVote(db, plan, { name: "Ali", answers: {} });
+  const id = (await findVoter(db, plan, "token" in added ? added.token : "")) ?? "";
+  const change = await changeVote(db, plan, id, { name: "zara", answers: {} });
+  expect(change).toEqual({ refused: "name" });
+  expect((await getVoters(db, plan)).map((voter) => voter.name)).toEqual(["Zara", "Ali"]);
+});
+
+test("a token only works in its own plan", async () => {
+  const db = await testDb();
+  const { plan } = await savePlan(db);
+  const other = await savePlan(db);
+  const added = await addVote(db, plan, { name: "Ali", answers: {} });
+  const token = "token" in added ? added.token : "";
+  expect(await findVoter(db, other.plan, token)).toBeNull();
+  expect(await findVoter(db, plan, undefined)).toBeNull();
 });

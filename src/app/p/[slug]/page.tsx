@@ -6,7 +6,7 @@ import { VoteForm } from "@/components/VoteForm";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { getDb } from "@/lib/db";
 import { getOrigin } from "@/lib/origin";
-import { hostToken, loadPlan } from "@/lib/session";
+import { hostToken, loadPlan, voterId } from "@/lib/session";
 import { countVotes, findLeaders } from "@/lib/tally";
 import { getVoters } from "@/lib/votes";
 import { inviteText } from "@/lib/whatsapp";
@@ -23,6 +23,7 @@ export default async function PlanPage({ params }: Props) {
   if (!plan) notFound();
   const token = await hostToken(plan);
   const voters = await getVoters(await getDb(), plan);
+  const mine = await voterId(plan);
   const results = countVotes(plan.options, voters);
   const leaders = findLeaders(plan.options, results);
   const url = `${await getOrigin()}/p/${plan.slug}`;
@@ -53,6 +54,7 @@ export default async function PlanPage({ params }: Props) {
         results={results}
         leaders={leaders}
         voters={voters.length}
+        mine={voters.find((voter) => voter.id === mine)}
         name={token ? plan.hostName : undefined}
       />
     </main>

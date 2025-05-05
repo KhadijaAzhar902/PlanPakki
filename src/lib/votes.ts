@@ -69,3 +69,37 @@ export async function getVoters(db: Client, plan: Plan): Promise<Voter[]> {
   }
   return [...voters.values()];
 }
+
+export async function findVoter(
+  db: Client,
+  plan: Plan,
+  token: string | undefined,
+): Promise<string | null> {
+  if (!token) return null;
+  const { rows } = await db.execute({
+    sql: "SELECT id FROM voters WHERE plan_id = ? AND token_hash = ?",
+    args: [plan.id, hashToken(token)],
+  });
+  return (rows[0]?.id as string | undefined) ?? null;
+}
+
+export async function changeVote(
+  db: Client,
+  plan: Plan,
+  voterId: string,
+  vote: NewVote,
+): Promise<{ refused?: Refusal }> {
+  const answers = Object.entries(vote.answers);
+  const [renamed] = await db.batch(
+    [
+      {
+        // OR IGNORE leaves the row alone when another friend already has this name
+        sql: "UPDATE OR IGNORE voters SET name = ?, name_key = ? WHERE id = ? AND plan_id = ?",
+        args: [vote.name, nameKey(vote.name), voterId, plan.id],
+      },
+      ...answers.map(([option, answer]) => saveAnswer(voterId, option, answer)),
+    ],
+    "write",
+  );
+  return renamed?.rowsAffected === 1 ? {} : { refused: "name" };
+}
