@@ -41,3 +41,9 @@ export async function hostToken(plan: Plan): Promise<string | null> {
 
 /** Loads a plan once per request, however many components ask for it. */
 export const loadPlan = cache(async (slug: string) => getPlan(await getDb(), slug));
+
+/** Loads a plan, but only when this browser belongs to its host. */
+export async function planOfHost(slug: string): Promise<Plan | null> {
+  const plan = await getPlan(await getDb(), slug);
+  return plan && (await hostToken(plan)) ? plan : null;
+}
