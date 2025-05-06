@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Answer } from "@/lib/answers";
-import type { Plan } from "@/lib/plans";
+import { confirmPlan, type Plan } from "@/lib/plans";
 import { LIMITS } from "@/lib/validate";
 import { addVote, changeVote, findVoter, getVoters } from "@/lib/votes";
 import { savePlan, testDb } from "./helpers";
@@ -88,4 +88,18 @@ test("a token only works in its own plan", async () => {
   const token = "token" in added ? added.token : "";
   expect(await findVoter(db, other.plan, token)).toBeNull();
   expect(await findVoter(db, plan, undefined)).toBeNull();
+});
+
+test("nobody can vote or change a vote once the plan is settled", async () => {
+  const db = await testDb();
+  const { plan } = await savePlan(db);
+  const added = await addVote(db, plan, { name: "Ali", answers: answers(plan, "yes", "no") });
+  const id = (await findVoter(db, plan, "token" in added ? added.token : "")) ?? "";
+  await confirmPlan(db, plan, plan.options[0]?.id ?? "");
+  const late = { name: "Zara", answers: answers(plan, "no", "yes") };
+  expect(await addVote(db, plan, late)).toEqual({ refused: "settled" });
+  expect(await changeVote(db, plan, id, late)).toEqual({ refused: "settled" });
+  expect(await getVoters(db, plan)).toEqual([
+    { id, name: "Ali", answers: answers(plan, "yes", "no") },
+  ]);
 });
