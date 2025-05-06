@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { inviteText, whatsappUrl } from "@/lib/whatsapp";
+import { confirmedText, inviteText, whatsappUrl } from "@/lib/whatsapp";
+import { bowling, chai } from "./helpers";
 
 const url = "https://planpakki.example/p/abcdefghjk";
 
@@ -10,4 +11,25 @@ test("the invitation survives the trip through the link", () => {
   expect([...link.searchParams.keys()]).toEqual(["text"]);
   expect(link.searchParams.get("text")).toBe(text);
   expect(text.split("\n").at(-1)).toBe(url);
+});
+
+test("the confirmed plan says what, where, when and how much", () => {
+  expect(confirmedText({ title: "Weekend" }, chai, url)).toBe(
+    [
+      "✅ *Weekend: plan pakki!*",
+      "",
+      "☕ Chai at Quetta Cafe",
+      "📍 Gulshan",
+      "🗓️ Sat 8 May, 6:00 pm",
+      "💸 About Rs 300 each",
+      "",
+      url,
+    ].join("\n"),
+  );
+});
+
+test("leaves out the place when there is none", () => {
+  const text = confirmedText({ title: "Weekend" }, { ...bowling, place: "", cost: 0 }, url);
+  expect(text).not.toContain("📍");
+  expect(text).toContain("💸 Free\n\nhttps://");
 });
