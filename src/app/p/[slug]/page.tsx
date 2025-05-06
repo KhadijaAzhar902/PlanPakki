@@ -6,9 +6,11 @@ import { CopyLink } from "@/components/CopyLink";
 import { Standing } from "@/components/Standing";
 import { VoteForm } from "@/components/VoteForm";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { Wheel } from "@/components/Wheel";
 import { getDb } from "@/lib/db";
 import { getOrigin } from "@/lib/origin";
 import { hostToken, loadPlan, voterId } from "@/lib/session";
+import { getSpin } from "@/lib/spins";
 import { countVotes, findLeaders } from "@/lib/tally";
 import { getVoters } from "@/lib/votes";
 import { confirmedText, inviteText } from "@/lib/whatsapp";
@@ -23,11 +25,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PlanPage({ params }: Props) {
   const plan = await loadPlan((await params).slug);
   if (!plan) notFound();
+  const db = await getDb();
   const token = await hostToken(plan);
-  const voters = await getVoters(await getDb(), plan);
+  const voters = await getVoters(db, plan);
   const mine = await voterId(plan);
   const results = countVotes(plan.options, voters);
   const leaders = findLeaders(plan.options, results);
+  // One leader wins outright. A tie has no winner until the wheel has been spun.
+  const winner = leaders.length > 1 ? await getSpin(db, plan, leaders) : (leaders[0] ?? null);
   const url = `${await getOrigin()}/p/${plan.slug}`;
   return (
     <main className="stack">
@@ -61,12 +66,17 @@ export default async function PlanPage({ params }: Props) {
       {!plan.confirmed && (
         <>
           <Standing leaders={leaders} voters={voters.length} />
-          {token && voters.length > 0 && (
-            <ConfirmPanel
+          {leaders.length > 1 && (
+            <Wheel
+              key={leaders.map((option) => option.id).join()}
               slug={plan.slug}
-              options={plan.options}
-              favourite={leaders.length === 1 ? leaders[0] : undefined}
+              tied={leaders}
+              winner={winner}
+              canSpin={token !== null}
             />
+          )}
+          {token && voters.length > 0 && (
+            <ConfirmPanel slug={plan.slug} options={plan.options} favourite={winner ?? undefined} />
           )}
           <VoteForm
             slug={plan.slug}
