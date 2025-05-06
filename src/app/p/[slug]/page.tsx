@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ConfirmedPlan } from "@/components/ConfirmedPlan";
 import { ConfirmPanel } from "@/components/ConfirmPanel";
 import { CopyLink } from "@/components/CopyLink";
 import { Standing } from "@/components/Standing";
@@ -35,7 +36,15 @@ export default async function PlanPage({ params }: Props) {
         <p className="quiet">Planned by {plan.hostName}</p>
       </div>
       {plan.note && <p>“{plan.note}”</p>}
-      {token && (
+      {plan.confirmed && (
+        <ConfirmedPlan
+          option={plan.confirmed}
+          options={plan.options}
+          results={results}
+          voters={voters.length}
+        />
+      )}
+      {token && !plan.confirmed && (
         <section className="panel">
           <h2>Get your friends to vote</h2>
           <p>Anyone with this link can vote. They do not need an account.</p>
@@ -48,23 +57,27 @@ export default async function PlanPage({ params }: Props) {
           </details>
         </section>
       )}
-      <Standing leaders={leaders} voters={voters.length} />
-      {token && voters.length > 0 && (
-        <ConfirmPanel
-          slug={plan.slug}
-          options={plan.options}
-          favourite={leaders.length === 1 ? leaders[0] : undefined}
-        />
+      {!plan.confirmed && (
+        <>
+          <Standing leaders={leaders} voters={voters.length} />
+          {token && voters.length > 0 && (
+            <ConfirmPanel
+              slug={plan.slug}
+              options={plan.options}
+              favourite={leaders.length === 1 ? leaders[0] : undefined}
+            />
+          )}
+          <VoteForm
+            slug={plan.slug}
+            options={plan.options}
+            results={results}
+            leaders={leaders}
+            voters={voters.length}
+            mine={voters.find((voter) => voter.id === mine)}
+            name={token ? plan.hostName : undefined}
+          />
+        </>
       )}
-      <VoteForm
-        slug={plan.slug}
-        options={plan.options}
-        results={results}
-        leaders={leaders}
-        voters={voters.length}
-        mine={voters.find((voter) => voter.id === mine)}
-        name={token ? plan.hostName : undefined}
-      />
     </main>
   );
 }
