@@ -36,6 +36,11 @@ export function CreateForm({ today }: { today: string }) {
         placeholder="I have space for three in the car"
       />
       <OptionList values={input?.options} errors={errors} today={today} />
+      {errors.form && (
+        <p className="error" role="alert">
+          {errors.form}
+        </p>
+      )}
       <button type="submit" className="button" disabled={pending}>
         {pending ? "Making your plan…" : "Make the plan"}
       </button>

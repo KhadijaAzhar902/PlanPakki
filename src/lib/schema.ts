@@ -49,4 +49,11 @@ export const migrations: string[][] = [
       PRIMARY KEY (plan_id, tie)
     )`,
   ],
+  [
+    `CREATE TABLE hits (
+      key TEXT PRIMARY KEY,
+      ends_at INTEGER NOT NULL,
+      count INTEGER NOT NULL
+    )`,
+  ],
 ];
