@@ -3,6 +3,7 @@ import "@fontsource/baloo-bhaijaan-2/700.css";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
@@ -12,7 +13,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#c8105f" };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // A nonce only works once, so no page can be made ahead of time
+  await connection();
   return (
     <html lang="en">
       <body>
