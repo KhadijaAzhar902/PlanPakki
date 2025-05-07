@@ -5,11 +5,15 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
+import { getOrigin } from "@/lib/origin";
 
-export const metadata: Metadata = {
-  title: { default: "Plan Pakki", template: "%s · Plan Pakki" },
-  description: "Pick a plan with friends, without the endless group chat.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    metadataBase: new URL(await getOrigin()),
+    title: { default: "Plan Pakki", template: "%s · Plan Pakki" },
+    description: "Pick a plan with friends, without the endless group chat.",
+  };
+}
 
 export const viewport: Viewport = { themeColor: "#c8105f" };
 
