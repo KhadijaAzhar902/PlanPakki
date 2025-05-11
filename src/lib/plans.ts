@@ -115,3 +115,32 @@ export async function addOption(db: Client, plan: Plan, option: NewOption): Prom
   });
   return rowsAffected === 1;
 }
+
+/** Returns false when the option is gone or the plan is settled. */
+export async function changeOption(
+  db: Client,
+  plan: Plan,
+  id: string,
+  option: NewOption,
+): Promise<boolean> {
+  const { kind, title, place, date, time, cost } = option;
+  const open = "EXISTS (SELECT 1 FROM plans WHERE id = plan_id AND confirmed_option_id IS NULL)";
+  const moved = `SELECT id FROM options
+    WHERE id = ? AND plan_id = ? AND (date, time) <> (?, ?) AND ${open}`;
+  const [, , changed] = await db.batch(
+    [
+      { sql: `DELETE FROM votes WHERE option_id IN (${moved})`, args: [id, plan.id, date, time] },
+      {
+        sql: `DELETE FROM spins WHERE plan_id = ? AND EXISTS (${moved}) AND instr(tie, ?) > 0`,
+        args: [plan.id, id, plan.id, date, time, id],
+      },
+      {
+        sql: `UPDATE options SET kind = ?, title = ?, place = ?, date = ?, time = ?, cost = ?
+          WHERE id = ? AND plan_id = ? AND ${open}`,
+        args: [kind, title, place, date, time, cost, id, plan.id],
+      },
+    ],
+    "write",
+  );
+  return changed?.rowsAffected === 1;
+}

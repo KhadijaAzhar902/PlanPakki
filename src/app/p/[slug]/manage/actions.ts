@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { field, readDetails, readOption } from "@/lib/form";
-import { addOption, changeDetails } from "@/lib/plans";
+import { addOption, changeDetails, changeOption } from "@/lib/plans";
 import { planOfHost } from "@/lib/session";
 import {
   checkDetails,
@@ -40,9 +40,12 @@ export async function saveOption(
   const input = readOption(form);
   const checked = checkOption(input);
   if (!checked.ok) return { input, errors: checked.errors };
-  if (!(await addOption(await getDb(), plan, checked.value))) {
-    return { input, errors: { form: "This plan cannot take another option." } };
-  }
+  const db = await getDb();
+  const id = field(form, "option");
+  const saved = id
+    ? await changeOption(db, plan, id, checked.value)
+    : await addOption(db, plan, checked.value);
+  if (!saved) return { input, errors: { form: "This was not possible. Reload the page." } };
   revalidatePath(`/p/${plan.slug}`, "layout");
   return { input, errors: {}, saved: true };
 }
