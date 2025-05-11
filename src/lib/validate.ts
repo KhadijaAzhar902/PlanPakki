@@ -15,7 +15,8 @@ export const LIMITS = {
 
 /** What someone typed, before any checks. */
 export type OptionInput = Record<"kind" | "title" | "place" | "date" | "time" | "cost", string>;
-export type PlanInput = { title: string; hostName: string; note: string; options: OptionInput[] };
+export type Details = { title: string; hostName: string; note: string };
+export type PlanInput = Details & { options: OptionInput[] };
 
 /** What is safe to save. */
 export type NewOption = {
@@ -26,7 +27,7 @@ export type NewOption = {
   time: string;
   cost: number;
 };
-export type NewPlan = { title: string; hostName: string; note: string; options: NewOption[] };
+export type NewPlan = Details & { options: NewOption[] };
 
 /** Messages by field name, such as "title" or "options.0.date". */
 export type Errors = Record<string, string>;
@@ -67,7 +68,7 @@ export function checkOption(input: OptionInput, now?: number): Checked<NewOption
   return { ok: true, value: { kind, title, place, date: input.date, time: input.time, cost } };
 }
 
-export function checkPlan(input: PlanInput, now?: number): Checked<NewPlan> {
+export function checkDetails(input: Details): Checked<Details> {
   const errors: Errors = {};
   const title = text(errors, "title", input.title, LIMITS.title, "Give your plan a name.");
   const hostName = text(
@@ -78,6 +79,13 @@ export function checkPlan(input: PlanInput, now?: number): Checked<NewPlan> {
     "Tell friends who you are.",
   );
   const note = text(errors, "note", input.note, LIMITS.note);
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  return { ok: true, value: { title, hostName, note } };
+}
+
+export function checkPlan(input: PlanInput, now?: number): Checked<NewPlan> {
+  const details = checkDetails(input);
+  const errors: Errors = details.ok ? {} : { ...details.errors };
   const options: NewOption[] = [];
   let filled = 0;
   for (const [index, option] of input.options.entries()) {
@@ -93,8 +101,8 @@ export function checkPlan(input: PlanInput, now?: number): Checked<NewPlan> {
   }
   if (filled < 2) errors.options = "Add at least two options, so there is something to vote on.";
   if (filled > LIMITS.options) errors.options = `Keep it to ${LIMITS.options} options.`;
-  if (Object.keys(errors).length > 0) return { ok: false, errors };
-  return { ok: true, value: { title, hostName, note, options } };
+  if (!details.ok || Object.keys(errors).length > 0) return { ok: false, errors };
+  return { ok: true, value: { ...details.value, options } };
 }
 
 export type VoteInput = { name: string; answers: Record<string, string> };

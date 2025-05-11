@@ -7,6 +7,7 @@ import type { Result } from "@/lib/tally";
 import { LIMITS } from "@/lib/validate";
 import { AnswerPicker } from "./AnswerPicker";
 import { Field } from "./Field";
+import { FormEnd } from "./FormEnd";
 import { Results } from "./Results";
 import { Ticket } from "./Ticket";
 import { useKeepForm } from "./useKeepForm";
@@ -56,15 +57,12 @@ export function VoteForm({ slug, options, results, leaders, voters, mine, name }
         maxLength={LIMITS.name}
         autoComplete="given-name"
       />
-      {errors.form && (
-        <p className="error" role="alert">
-          {errors.form}
-        </p>
-      )}
-      <button type="submit" className="button" disabled={pending}>
-        {pending ? "Saving…" : mine ? "Update my vote" : "Save my vote"}
-      </button>
-      <p role="status">{saved && "Your vote is in. You can change it here any time."}</p>
+      <FormEnd
+        errors={errors}
+        pending={pending}
+        label={mine ? "Update my vote" : "Save my vote"}
+        done={saved && "Your vote is in. You can change it here any time."}
+      />
     </form>
   );
 }

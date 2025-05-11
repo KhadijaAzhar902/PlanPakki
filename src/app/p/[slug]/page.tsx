@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ConfirmedPlan } from "@/components/ConfirmedPlan";
 import { ConfirmPanel } from "@/components/ConfirmPanel";
@@ -66,6 +67,7 @@ export default async function PlanPage({ params }: Props) {
           <p>Anyone with this link can vote. They do not need an account.</p>
           <WhatsAppLink text={inviteText(plan, url)}>Invite on WhatsApp</WhatsAppLink>
           <CopyLink label="Link for friends" url={url} />
+          <Link href={`/p/${plan.slug}/manage`}>Change something in this plan</Link>
           <details>
             <summary>Manage this plan from another device</summary>
             <p>Keep this link to yourself. Whoever opens it can decide the plan.</p>
