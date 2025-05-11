@@ -116,3 +116,14 @@ export async function changeVote(
   );
   return renamed?.rowsAffected === 1 ? {} : { refused: await whyRefused(db, plan, key) };
 }
+
+export async function removeVoter(db: Client, plan: Plan, voterId: string): Promise<void> {
+  const mine = "SELECT id FROM voters WHERE id = ? AND plan_id = ?";
+  await db.batch(
+    [
+      { sql: `DELETE FROM votes WHERE voter_id IN (${mine})`, args: [voterId, plan.id] },
+      { sql: `DELETE FROM voters WHERE id IN (${mine})`, args: [voterId, plan.id] },
+    ],
+    "write",
+  );
+}

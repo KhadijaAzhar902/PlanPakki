@@ -13,6 +13,8 @@ import {
   type OptionInput,
 } from "@/lib/validate";
 
+import { removeVoter } from "@/lib/votes";
+
 export type SaveState<Input> = { input?: Input; errors: Errors; saved?: boolean };
 
 const NOT_HOST = { errors: { form: "Only the host can change this plan." } };
@@ -54,5 +56,12 @@ export async function dropOption(form: FormData): Promise<void> {
   const plan = await planOfHost(field(form, "slug"));
   if (!plan) return;
   await removeOption(await getDb(), plan, field(form, "option"));
+  revalidatePath(`/p/${plan.slug}`, "layout");
+}
+
+export async function dropVoter(form: FormData): Promise<void> {
+  const plan = await planOfHost(field(form, "slug"));
+  if (!plan) return;
+  await removeVoter(await getDb(), plan, field(form, "voter"));
   revalidatePath(`/p/${plan.slug}`, "layout");
 }

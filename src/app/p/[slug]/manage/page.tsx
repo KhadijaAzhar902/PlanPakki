@@ -5,9 +5,11 @@ import { DetailsForm } from "@/components/DetailsForm";
 import { OptionForm } from "@/components/OptionForm";
 import { RemoveButton } from "@/components/RemoveButton";
 import { today } from "@/lib/dates";
+import { getDb } from "@/lib/db";
 import { planOfHost } from "@/lib/session";
 import { LIMITS } from "@/lib/validate";
-import { dropOption } from "./actions";
+import { getVoters } from "@/lib/votes";
+import { dropOption, dropVoter } from "./actions";
 
 export const metadata: Metadata = { title: "Manage your plan" };
 
@@ -15,6 +17,7 @@ export default async function ManagePage({ params }: { params: Promise<{ slug: s
   const { slug } = await params;
   const plan = await planOfHost(slug);
   if (!plan) redirect(`/p/${encodeURIComponent(slug)}`);
+  const voters = await getVoters(await getDb(), plan);
   return (
     <main className="stack">
       <Link href={`/p/${plan.slug}`}>Back to {plan.title}</Link>
@@ -46,6 +49,26 @@ export default async function ManagePage({ params }: { params: Promise<{ slug: s
               <OptionForm key={plan.options.length} slug={plan.slug} today={today()} />
             </details>
           )}
+        </section>
+      )}
+      {voters.length > 0 && (
+        <section className="stack">
+          <h2>Friends who voted</h2>
+          <ul className="rows">
+            {voters.map((voter) => (
+              <li key={voter.id}>
+                <span>{voter.name}</span>
+                <form action={dropVoter}>
+                  <input type="hidden" name="slug" value={plan.slug} />
+                  <input type="hidden" name="voter" value={voter.id} />
+                  <RemoveButton
+                    label="Remove"
+                    question={`Remove the vote of ${voter.name}? They can vote again.`}
+                  />
+                </form>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </main>
