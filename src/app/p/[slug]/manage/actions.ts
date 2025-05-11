@@ -1,9 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { field, readDetails, readOption } from "@/lib/form";
-import { addOption, changeDetails, changeOption, removeOption } from "@/lib/plans";
+import { addOption, changeDetails, changeOption, deletePlan, removeOption } from "@/lib/plans";
 import { planOfHost } from "@/lib/session";
 import {
   checkDetails,
@@ -64,4 +65,11 @@ export async function dropVoter(form: FormData): Promise<void> {
   if (!plan) return;
   await removeVoter(await getDb(), plan, field(form, "voter"));
   revalidatePath(`/p/${plan.slug}`, "layout");
+}
+
+export async function dropPlan(form: FormData): Promise<void> {
+  const plan = await planOfHost(field(form, "slug"));
+  if (!plan) return;
+  await deletePlan(await getDb(), plan.id);
+  redirect("/");
 }

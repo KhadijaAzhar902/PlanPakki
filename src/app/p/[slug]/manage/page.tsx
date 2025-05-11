@@ -9,7 +9,7 @@ import { getDb } from "@/lib/db";
 import { planOfHost } from "@/lib/session";
 import { LIMITS } from "@/lib/validate";
 import { getVoters } from "@/lib/votes";
-import { dropOption, dropVoter } from "./actions";
+import { dropOption, dropPlan, dropVoter } from "./actions";
 
 export const metadata: Metadata = { title: "Manage your plan" };
 
@@ -71,6 +71,14 @@ export default async function ManagePage({ params }: { params: Promise<{ slug: s
           </ul>
         </section>
       )}
+      <section>
+        <h2>Delete the plan</h2>
+        <p>This removes the plan, every name and every vote. It cannot be undone.</p>
+        <form action={dropPlan}>
+          <input type="hidden" name="slug" value={plan.slug} />
+          <RemoveButton label="Delete this plan" question={`Delete ${plan.title} for good?`} />
+        </form>
+      </section>
     </main>
   );
 }
