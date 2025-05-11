@@ -12,15 +12,3 @@
   font-size: 1.25rem;
   font-weight: 700;
 }
-
-.remove {
-  min-height: 2.75rem;
-  margin-top: 0.5rem;
-  padding: 0;
-  color: var(--red);
-  background: none;
-  border: 0;
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}

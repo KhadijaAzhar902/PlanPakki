@@ -250,3 +250,15 @@ summary {
 .fold[open] {
   padding-bottom: 1rem;
 }
+
+.remove {
+  min-height: 2.75rem;
+  padding: 0;
+  color: var(--red);
+  background: none;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}

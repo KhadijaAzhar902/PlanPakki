@@ -35,7 +35,7 @@ export function OptionList({ values = [], errors, today }: Props) {
             today={today}
           />
           {keys.length > 2 && (
-            <button type="button" className={styles.remove} onClick={() => remove(key)}>
+            <button type="button" className="remove" onClick={() => remove(key)}>
               Remove option {index + 1}
             </button>
           )}

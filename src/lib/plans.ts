@@ -144,3 +144,24 @@ export async function changeOption(
   );
   return changed?.rowsAffected === 1;
 }
+
+/** Returns false when the plan is settled or only two options are left. */
+export async function removeOption(db: Client, plan: Plan, id: string): Promise<boolean> {
+  // The first statement decides. The option keeps its row until nothing points to it any more.
+  const [marked] = await db.batch(
+    [
+      {
+        sql: `UPDATE options SET position = -1 WHERE id = ? AND plan_id = ?
+          AND (SELECT count(*) FROM options AS others WHERE others.plan_id = options.plan_id) > 2
+          AND EXISTS (SELECT 1 FROM plans WHERE id = plan_id AND confirmed_option_id IS NULL)`,
+        args: [id, plan.id],
+      },
+      "DELETE FROM votes WHERE option_id IN (SELECT id FROM options WHERE position = -1)",
+      `DELETE FROM spins WHERE EXISTS
+        (SELECT 1 FROM options WHERE position = -1 AND instr(tie, options.id) > 0)`,
+      "DELETE FROM options WHERE position = -1",
+    ],
+    "write",
+  );
+  return marked?.rowsAffected === 1;
+}
