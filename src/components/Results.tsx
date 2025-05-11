@@ -5,7 +5,7 @@ type Props = { result?: Result; voters: number };
 
 export function Results({ result, voters }: Props) {
   if (!result || voters === 0) return null;
-  const { yes, maybe, no } = result;
+  const { yes, maybe, no, open } = result;
   return (
     <div className={styles.results}>
       <p>
@@ -29,6 +29,7 @@ export function Results({ result, voters }: Props) {
         </ul>
       )}
       {no.length > 0 && <p className="quiet">Not for {no.join(", ")}</p>}
+      {open.length > 0 && <p className="quiet">Waiting for {open.join(", ")}</p>}
     </div>
   );
 }
