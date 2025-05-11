@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import type { Answer } from "@/lib/answers";
-import { confirmPlan, type Plan } from "@/lib/plans";
+import { today } from "@/lib/dates";
+import { changeDetails, confirmPlan, type Plan } from "@/lib/plans";
 import { LIMITS } from "@/lib/validate";
 import { addVote, changeVote, findVoter, getVoters, removeVoter } from "@/lib/votes";
 import { savePlan, testDb } from "./helpers";
@@ -117,4 +118,19 @@ test("a removed friend can vote again with the same name", async () => {
   await removeVoter(db, plan, id);
   expect(await getVoters(db, plan)).toMatchObject([{ name: "Zara", answers: vote.answers }]);
   expect(await addVote(db, plan, vote)).toHaveProperty("token");
+});
+
+test("voting is possible until the end of the last day", async () => {
+  const db = await testDb();
+  const { plan } = await savePlan(db);
+  const vote = (name: string) => addVote(db, plan, { name, answers: answers(plan, "yes", "no") });
+  await changeDetails(db, plan, { ...plan, lastDay: today() });
+  const added = await vote("Ali");
+  expect(added).toHaveProperty("token");
+  const id = (await findVoter(db, plan, "token" in added ? added.token : "")) ?? "";
+  await changeDetails(db, plan, { ...plan, lastDay: today(Date.now() - 24 * 60 * 60 * 1000) });
+  expect(await vote("Zara")).toEqual({ refused: "late" });
+  const change = { name: "Ali", answers: answers(plan, "no", "no") };
+  expect(await changeVote(db, plan, id, change)).toEqual({ refused: "late" });
+  expect(await getVoters(db, plan)).toMatchObject([{ answers: answers(plan, "yes", "no") }]);
 });

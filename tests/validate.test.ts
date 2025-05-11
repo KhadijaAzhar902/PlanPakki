@@ -11,7 +11,7 @@ const chai = {
   cost: "300",
 };
 const blank = { kind: "food", title: "", place: "", date: "", time: "", cost: "" };
-const plan = { title: "Weekend", hostName: "Sana", note: "", options: [chai, chai] };
+const plan = { title: "Weekend", hostName: "Sana", note: "", lastDay: "", options: [chai, chai] };
 
 test("accepts a good plan and turns the cost into a number", () => {
   const checked = checkPlan(

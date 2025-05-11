@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ClosedVote } from "@/components/ClosedVote";
 import { ConfirmedPlan } from "@/components/ConfirmedPlan";
 import { ConfirmPanel } from "@/components/ConfirmPanel";
 import { CopyLink } from "@/components/CopyLink";
@@ -8,7 +9,7 @@ import { Standing } from "@/components/Standing";
 import { VoteForm } from "@/components/VoteForm";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { Wheel } from "@/components/Wheel";
-import { formatDate } from "@/lib/dates";
+import { formatDate, today } from "@/lib/dates";
 import { getDb } from "@/lib/db";
 import { getOrigin } from "@/lib/origin";
 import { hostToken, loadPlan, voterId } from "@/lib/session";
@@ -44,6 +45,7 @@ export default async function PlanPage({ params }: Props) {
   const leaders = findLeaders(plan.options, results);
   // One leader wins outright. A tie has no winner until the wheel has been spun.
   const winner = leaders.length > 1 ? await getSpin(db, plan, leaders) : (leaders[0] ?? null);
+  const late = plan.lastDay !== "" && plan.lastDay < today();
   const url = `${await getOrigin()}/p/${plan.slug}`;
   return (
     <main className="stack">
@@ -77,6 +79,7 @@ export default async function PlanPage({ params }: Props) {
       )}
       {!plan.confirmed && (
         <>
+          {plan.lastDay && !late && <p>Vote by the end of {formatDate(plan.lastDay)}.</p>}
           <Standing leaders={leaders} voters={voters.length} />
           {leaders.length > 1 && (
             <Wheel
@@ -90,15 +93,24 @@ export default async function PlanPage({ params }: Props) {
           {token && voters.length > 0 && (
             <ConfirmPanel slug={plan.slug} options={plan.options} favourite={winner ?? undefined} />
           )}
-          <VoteForm
-            slug={plan.slug}
-            options={plan.options}
-            results={results}
-            leaders={leaders}
-            voters={voters.length}
-            mine={voters.find((voter) => voter.id === mine)}
-            name={token ? plan.hostName : undefined}
-          />
+          {late ? (
+            <ClosedVote
+              lastDay={plan.lastDay}
+              options={plan.options}
+              results={results}
+              voters={voters.length}
+            />
+          ) : (
+            <VoteForm
+              slug={plan.slug}
+              options={plan.options}
+              results={results}
+              leaders={leaders}
+              voters={voters.length}
+              mine={voters.find((voter) => voter.id === mine)}
+              name={token ? plan.hostName : undefined}
+            />
+          )}
         </>
       )}
     </main>

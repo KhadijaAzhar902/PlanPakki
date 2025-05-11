@@ -4,12 +4,9 @@ import type { Kind } from "./kinds";
 import { type Details, LIMITS, type NewOption, type NewPlan } from "./validate";
 
 export type Option = NewOption & { id: string };
-export type Plan = {
+export type Plan = Details & {
   id: string;
   slug: string;
-  title: string;
-  hostName: string;
-  note: string;
   options: Option[];
   /** The option the host settled on, or null while people are still voting. */
   confirmed: Option | null;
@@ -31,9 +28,13 @@ export async function createPlan(db: Client, plan: NewPlan, now = Date.now()) {
   await db.batch(
     [
       {
-        sql: `INSERT INTO plans (id, slug, host_token_hash, title, host_name, note, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        args: [id, slug, hashToken(hostToken), plan.title, plan.hostName, plan.note, now],
+        sql: `INSERT INTO plans
+          (id, slug, host_token_hash, title, host_name, note, last_day, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        args: [
+          ...[id, slug, hashToken(hostToken)],
+          ...[plan.title, plan.hostName, plan.note, plan.lastDay, now],
+        ],
       },
       ...plan.options.map((option, position) => insertOption(id, position, option)),
     ],
@@ -45,7 +46,7 @@ export async function createPlan(db: Client, plan: NewPlan, now = Date.now()) {
 export async function getPlan(db: Client, slug: string): Promise<Plan | null> {
   if (!isSlug(slug)) return null;
   const found = await db.execute({
-    sql: "SELECT id, slug, title, host_name, note, confirmed_option_id FROM plans WHERE slug = ?",
+    sql: "SELECT * FROM plans WHERE slug = ?",
     args: [slug],
   });
   const row = found.rows[0];
@@ -70,6 +71,7 @@ export async function getPlan(db: Client, slug: string): Promise<Plan | null> {
     title: row.title as string,
     hostName: row.host_name as string,
     note: row.note as string,
+    lastDay: row.last_day as string,
     options,
     confirmed: options.find((option) => option.id === row.confirmed_option_id) ?? null,
   };
@@ -97,8 +99,8 @@ export async function confirmPlan(db: Client, plan: Plan, optionId: string): Pro
 
 export async function changeDetails(db: Client, plan: Plan, details: Details): Promise<void> {
   await db.execute({
-    sql: "UPDATE plans SET title = ?, host_name = ?, note = ? WHERE id = ?",
-    args: [details.title, details.hostName, details.note, plan.id],
+    sql: "UPDATE plans SET title = ?, host_name = ?, note = ?, last_day = ? WHERE id = ?",
+    args: [details.title, details.hostName, details.note, details.lastDay, plan.id],
   });
 }
 

@@ -16,6 +16,7 @@ export type VoteState = { input?: VoteInput; errors: Errors; saved?: boolean };
 const REFUSED = {
   name: "Someone already voted with this name. Add a last name or a nickname.",
   full: "This plan has no room for more friends.",
+  late: "The last day to vote has passed. Ask the host for more time.",
   settled: "Voting has ended. Reload the page to see the plan.",
 };
 

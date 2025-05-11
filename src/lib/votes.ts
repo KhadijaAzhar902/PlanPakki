@@ -4,9 +4,12 @@ import { hashToken, newId, newToken } from "./ids";
 import type { Plan } from "./plans";
 import { LIMITS } from "./validate";
 
-export type Refusal = "name" | "full" | "settled";
+export type Refusal = "name" | "full" | "settled" | "late";
 
-const OPEN = "EXISTS (SELECT 1 FROM plans WHERE id = ? AND confirmed_option_id IS NULL)";
+/** Today in Pakistan, which is five hours ahead of the clock of the database. */
+const IN_TIME = "(last_day = '' OR last_day >= date('now', '+5 hours'))";
+const OPEN = `EXISTS
+  (SELECT 1 FROM plans WHERE id = ? AND confirmed_option_id IS NULL AND ${IN_TIME})`;
 
 function nameKey(name: string): string {
   return name.toLocaleLowerCase("en");
@@ -18,7 +21,7 @@ function saveAnswer(voterId: string, optionId: string, answer: Answer) {
     sql: `INSERT INTO votes (voter_id, option_id, answer)
       SELECT voters.id, options.id, ? FROM voters JOIN options USING (plan_id)
         JOIN plans ON plans.id = voters.plan_id
-      WHERE voters.id = ? AND options.id = ? AND confirmed_option_id IS NULL
+      WHERE voters.id = ? AND options.id = ? AND confirmed_option_id IS NULL AND ${IN_TIME}
       ON CONFLICT (voter_id, option_id) DO UPDATE SET answer = excluded.answer`,
     args: [answer, voterId, optionId],
   };
@@ -27,12 +30,15 @@ function saveAnswer(voterId: string, optionId: string, answer: Answer) {
 /** Nothing was saved, so look for the reason. */
 async function whyRefused(db: Client, plan: Plan, key: string): Promise<Refusal> {
   const { rows } = await db.execute({
-    sql: `SELECT ${OPEN} AS open,
-      EXISTS (SELECT 1 FROM voters WHERE plan_id = ? AND name_key = ?) AS taken`,
-    args: [plan.id, plan.id, key],
+    sql: `SELECT confirmed_option_id IS NOT NULL AS settled, ${IN_TIME} AS in_time,
+      EXISTS (SELECT 1 FROM voters WHERE plan_id = plans.id AND name_key = ?) AS taken
+      FROM plans WHERE id = ?`,
+    args: [key, plan.id],
   });
-  if (!rows[0]?.open) return "settled";
-  return rows[0].taken ? "name" : "full";
+  const [row] = rows;
+  if (!row || row.settled) return "settled";
+  if (!row.in_time) return "late";
+  return row.taken ? "name" : "full";
 }
 
 export async function addVote(

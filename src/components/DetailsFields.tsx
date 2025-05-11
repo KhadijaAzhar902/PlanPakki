@@ -30,6 +30,13 @@ export function DetailsFields({ values, errors }: Props) {
         maxLength={LIMITS.note}
         placeholder="I have space for three in the car"
       />
+      <Field
+        label="Last day to vote (optional)"
+        name="lastDay"
+        type="date"
+        defaultValue={values?.lastDay}
+        error={errors.lastDay}
+      />
     </>
   );
 }
