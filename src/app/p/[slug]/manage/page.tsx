@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DetailsForm } from "@/components/DetailsForm";
+import { OptionForm } from "@/components/OptionForm";
+import { today } from "@/lib/dates";
 import { planOfHost } from "@/lib/session";
+import { LIMITS } from "@/lib/validate";
 
 export const metadata: Metadata = { title: "Manage your plan" };
 
@@ -15,6 +18,18 @@ export default async function ManagePage({ params }: { params: Promise<{ slug: s
       <Link href={`/p/${plan.slug}`}>Back to {plan.title}</Link>
       <h1>Manage your plan</h1>
       <DetailsForm plan={plan} />
+      {!plan.confirmed && (
+        <section className="stack">
+          <h2>Options</h2>
+          {plan.options.length < LIMITS.options && (
+            <details className="fold">
+              <summary>Add an option</summary>
+              {/* The key empties the form once the option has been added */}
+              <OptionForm key={plan.options.length} slug={plan.slug} today={today()} />
+            </details>
+          )}
+        </section>
+      )}
     </main>
   );
 }
