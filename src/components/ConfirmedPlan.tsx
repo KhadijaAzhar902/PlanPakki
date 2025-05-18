@@ -11,9 +11,10 @@ type Props = {
   results: Map<string, Result>;
   voters: number;
   shareText: string;
+  url: string;
 };
 
-export function ConfirmedPlan({ option, options, results, voters, shareText }: Props) {
+export function ConfirmedPlan({ option, options, results, voters, shareText, url }: Props) {
   const others = options.filter((other) => other.id !== option.id);
   return (
     <>
@@ -24,6 +25,9 @@ export function ConfirmedPlan({ option, options, results, voters, shareText }: P
         </Ticket>
       </section>
       <WhatsAppLink text={shareText}>Share on WhatsApp</WhatsAppLink>
+      <nav className={styles.links} aria-label="Useful links">
+        <a href={`${url}/calendar.ics`}>Add to my calendar</a>
+      </nav>
       <details>
         <summary>See the other options</summary>
         <div className="stack">
