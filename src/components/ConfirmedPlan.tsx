@@ -1,4 +1,5 @@
 import { googleCalendarUrl } from "@/lib/calendar";
+import { mapsUrl } from "@/lib/maps";
 import type { Option } from "@/lib/plans";
 import type { Result } from "@/lib/tally";
 import styles from "./ConfirmedPlan.module.css";
@@ -36,6 +37,11 @@ export function ConfirmedPlan({ title, option, options, results, voters, shareTe
         >
           Google Calendar
         </a>
+        {option.place && (
+          <a href={mapsUrl(option.place)} target="_blank" rel="noopener noreferrer">
+            Find it on the map
+          </a>
+        )}
       </nav>
       <details>
         <summary>See the other options</summary>
