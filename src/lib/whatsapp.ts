@@ -16,17 +16,21 @@ export function inviteText(plan: { title: string; hostName: string }, url: strin
   ].join("\n");
 }
 
-export function confirmedText(plan: { title: string }, option: NewOption, url: string): string {
-  return [
-    `✅ *${plan.title}: plan pakki!*`,
-    "",
+export type Coming = { yes: string[]; maybe: string[] };
+
+export function confirmedText(
+  plan: { title: string },
+  option: NewOption,
+  url: string,
+  { yes, maybe }: Coming = { yes: [], maybe: [] },
+): string {
+  const facts = [
     `${KINDS[option.kind].emoji} ${option.title}`,
     option.place && `📍 ${option.place}`,
     `🗓️ ${formatDate(option.date)}, ${formatTime(option.time)}`,
     `💸 ${option.cost > 0 ? `About ${formatPkr(option.cost)} each` : "Free"}`,
-    "",
-    url,
-  ]
-    .filter((line, index) => line || index === 1 || index === 6)
-    .join("\n");
+    yes.length > 0 && `🙋 Coming: ${yes.join(", ")}`,
+    maybe.length > 0 && `🤔 Maybe: ${maybe.join(", ")}`,
+  ];
+  return [`✅ *${plan.title}: plan pakki!*`, "", ...facts.filter(Boolean), "", url].join("\n");
 }

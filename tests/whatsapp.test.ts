@@ -33,3 +33,11 @@ test("leaves out the place when there is none", () => {
   expect(text).not.toContain("📍");
   expect(text).toContain("💸 Free\n\nhttps://");
 });
+
+test("says who is coming and who is not sure", () => {
+  const text = confirmedText({ title: "Weekend" }, chai, url, {
+    yes: ["Ali", "Zara"],
+    maybe: ["Bilal"],
+  });
+  expect(text).toContain("each\n🙋 Coming: Ali, Zara\n🤔 Maybe: Bilal\n\nhttps://");
+});
