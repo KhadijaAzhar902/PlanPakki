@@ -183,3 +183,10 @@ export async function deletePlan(db: Client, id: string): Promise<void> {
     "write",
   );
 }
+
+export async function reopenPlan(db: Client, plan: Plan): Promise<void> {
+  await db.execute({
+    sql: "UPDATE plans SET confirmed_option_id = NULL WHERE id = ?",
+    args: [plan.id],
+  });
+}

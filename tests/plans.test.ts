@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { addOption, changeDetails, confirmPlan, getPlan, isHost } from "@/lib/plans";
+import { addOption, changeDetails, confirmPlan, getPlan, isHost, reopenPlan } from "@/lib/plans";
 import { LIMITS } from "@/lib/validate";
 import { bowling, chai, savePlan, testDb } from "./helpers";
 
@@ -80,4 +80,15 @@ test("a settled plan gets no new options", async () => {
   const { plan } = await savePlan(db);
   await confirmPlan(db, plan, plan.options[0]?.id ?? "");
   expect(await addOption(db, plan, chai)).toBe(false);
+});
+
+test("a settled plan can be opened and settled again", async () => {
+  const db = await testDb();
+  const { plan } = await savePlan(db);
+  const [first, second] = plan.options.map((option) => option.id);
+  await confirmPlan(db, plan, first ?? "");
+  await reopenPlan(db, plan);
+  expect((await getPlan(db, plan.slug))?.confirmed).toBeNull();
+  expect(await confirmPlan(db, plan, second ?? "")).toBe(true);
+  expect((await getPlan(db, plan.slug))?.confirmed).toMatchObject(bowling);
 });
