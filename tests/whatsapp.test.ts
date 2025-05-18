@@ -41,3 +41,19 @@ test("says who is coming and who is not sure", () => {
   });
   expect(text).toContain("each\n🙋 Coming: Ali, Zara\n🤔 Maybe: Bilal\n\nhttps://");
 });
+
+test("the message can be in Roman Urdu", () => {
+  const coming = { yes: ["Ali"], maybe: ["Bilal"] };
+  expect(confirmedText({ title: "Weekend" }, chai, url, coming, "ur").split("\n")).toEqual([
+    "✅ *Weekend: plan pakki!*",
+    "",
+    "☕ Chai at Quetta Cafe",
+    "📍 Gulshan",
+    "🗓️ Hafta 8 May, shaam 6:00 baje",
+    "💸 Taqreeban Rs 300 har banda",
+    "🙋 Aa rahe hain: Ali",
+    "🤔 Shayad: Bilal",
+    "",
+    url,
+  ]);
+});

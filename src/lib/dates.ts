@@ -30,3 +30,19 @@ export function formatTime(time: string): string {
 export function today(now = Date.now()): string {
   return new Date(now + PAKISTAN_OFFSET).toISOString().slice(0, 10);
 }
+
+const urduDays = ["Itwar", "Peer", "Mangal", "Budh", "Jumerat", "Juma", "Hafta"];
+
+/** "2027-05-09" becomes "Itwar 9 May". */
+export function formatDateUrdu(date: string): string {
+  const day = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return `${urduDays[day]} ${formatDate(date).split(" ").slice(1).join(" ")}`;
+}
+
+/** "19:30" becomes "shaam 7:30 baje". */
+export function formatTimeUrdu(time: string): string {
+  const hour = Number(time.slice(0, 2));
+  const part =
+    hour < 4 || hour >= 20 ? "raat" : hour < 12 ? "subah" : hour < 16 ? "dopahar" : "shaam";
+  return `${part} ${formatTime(time).split(" ")[0]} baje`;
+}

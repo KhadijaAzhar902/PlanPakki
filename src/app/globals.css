@@ -277,3 +277,10 @@ summary {
   min-height: 3rem;
   border-bottom: 1px solid var(--line);
 }
+
+.message {
+  padding: 0.75rem 1rem;
+  white-space: pre-wrap;
+  background: var(--teal-soft);
+  border-radius: var(--radius) var(--radius) 0 var(--radius);
+}

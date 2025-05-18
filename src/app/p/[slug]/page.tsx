@@ -64,7 +64,10 @@ export default async function PlanPage({ params }: Props) {
           options={plan.options}
           results={results}
           voters={voters.length}
-          shareText={confirmedText(plan, plan.confirmed, url, results.get(plan.confirmed.id))}
+          texts={{
+            en: confirmedText(plan, plan.confirmed, url, results.get(plan.confirmed.id), "en"),
+            ur: confirmedText(plan, plan.confirmed, url, results.get(plan.confirmed.id), "ur"),
+          }}
           url={url}
         />
       )}

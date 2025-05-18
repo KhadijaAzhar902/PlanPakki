@@ -1,5 +1,13 @@
 import { expect, test } from "vitest";
-import { formatDate, formatTime, isDate, isTime, today } from "@/lib/dates";
+import {
+  formatDate,
+  formatDateUrdu,
+  formatTime,
+  formatTimeUrdu,
+  isDate,
+  isTime,
+  today,
+} from "@/lib/dates";
 
 test("knows real dates", () => {
   expect(isDate("2027-05-09")).toBe(true);
@@ -26,4 +34,17 @@ test("writes dates and times like a person", () => {
 test("a new day starts at midnight in Pakistan", () => {
   expect(today(Date.parse("2027-05-08T18:59:59Z"))).toBe("2027-05-08");
   expect(today(Date.parse("2027-05-08T19:00:00Z"))).toBe("2027-05-09");
+});
+
+test("writes dates and times in Roman Urdu", () => {
+  expect(formatDateUrdu("2027-05-09")).toBe("Itwar 9 May");
+  expect(formatDateUrdu("2027-05-14")).toBe("Juma 14 May");
+  expect(["00:30", "05:00", "13:15", "16:00", "19:30", "20:00"].map(formatTimeUrdu)).toEqual([
+    "raat 12:30 baje",
+    "subah 5:00 baje",
+    "dopahar 1:15 baje",
+    "shaam 4:00 baje",
+    "shaam 7:30 baje",
+    "raat 8:00 baje",
+  ]);
 });
