@@ -3,12 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { field, readVote } from "@/lib/form";
-import { confirmPlan, getPlan, reopenPlan } from "@/lib/plans";
+import { confirmPlan, getPlan, reopenPlan, setFinalCost } from "@/lib/plans";
 import { isAllowed, TOO_MANY } from "@/lib/rate-limit";
 import { planOfHost, rememberVoter, voterId } from "@/lib/session";
 import { spin } from "@/lib/spins";
 import { countVotes, findLeaders } from "@/lib/tally";
-import { checkVote, type Errors, type VoteInput } from "@/lib/validate";
+import { checkCost, checkVote, type Errors, type VoteInput } from "@/lib/validate";
 import { addVote, changeVote, getVoters } from "@/lib/votes";
 
 export type VoteState = { input?: VoteInput; errors: Errors; saved?: boolean };
@@ -62,4 +62,17 @@ export async function reopen(form: FormData): Promise<void> {
   if (!plan) return;
   await reopenPlan(await getDb(), plan);
   revalidatePath(`/p/${plan.slug}`);
+}
+
+export type CostState = { cost?: string; errors: Errors; saved?: boolean };
+
+export async function saveCost(_: CostState, form: FormData): Promise<CostState> {
+  const plan = await planOfHost(field(form, "slug"));
+  if (!plan) return { errors: { form: "Only the host can change this plan." } };
+  const input = field(form, "cost");
+  const cost = input.trim() ? checkCost(input) : null;
+  if (typeof cost === "string") return { cost: input, errors: { cost } };
+  await setFinalCost(await getDb(), plan, cost);
+  revalidatePath(`/p/${plan.slug}`);
+  return { cost: input, errors: {}, saved: true };
 }

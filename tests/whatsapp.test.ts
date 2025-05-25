@@ -14,7 +14,7 @@ test("the invitation survives the trip through the link", () => {
 });
 
 test("the confirmed plan says what, where, when and how much", () => {
-  expect(confirmedText({ title: "Weekend" }, chai, url)).toBe(
+  expect(confirmedText({ title: "Weekend" }, chai, { url })).toBe(
     [
       "✅ *Weekend: plan pakki!*",
       "",
@@ -29,22 +29,27 @@ test("the confirmed plan says what, where, when and how much", () => {
 });
 
 test("leaves out the place when there is none", () => {
-  const text = confirmedText({ title: "Weekend" }, { ...bowling, place: "", cost: 0 }, url);
+  const text = confirmedText({ title: "Weekend" }, { ...bowling, place: "", cost: 0 }, { url });
   expect(text).not.toContain("📍");
   expect(text).toContain("💸 Free\n\nhttps://");
 });
 
 test("says who is coming and who is not sure", () => {
-  const text = confirmedText({ title: "Weekend" }, chai, url, {
-    yes: ["Ali", "Zara"],
-    maybe: ["Bilal"],
-  });
+  const text = confirmedText(
+    { title: "Weekend" },
+    chai,
+    { url },
+    {
+      yes: ["Ali", "Zara"],
+      maybe: ["Bilal"],
+    },
+  );
   expect(text).toContain("each\n🙋 Coming: Ali, Zara\n🤔 Maybe: Bilal\n\nhttps://");
 });
 
 test("the message can be in Roman Urdu", () => {
   const coming = { yes: ["Ali"], maybe: ["Bilal"] };
-  expect(confirmedText({ title: "Weekend" }, chai, url, coming, "ur").split("\n")).toEqual([
+  expect(confirmedText({ title: "Weekend" }, chai, { url }, coming, "ur").split("\n")).toEqual([
     "✅ *Weekend: plan pakki!*",
     "",
     "☕ Chai at Quetta Cafe",
@@ -56,4 +61,13 @@ test("the message can be in Roman Urdu", () => {
     "",
     url,
   ]);
+});
+
+test("a real price is not called an estimate", () => {
+  const line = (language: "en" | "ur") =>
+    confirmedText({ title: "Weekend" }, chai, { url, exact: true }, undefined, language)
+      .split("\n")
+      .find((text) => text.startsWith("💸"));
+  expect(line("en")).toBe("💸 Rs 300 each");
+  expect(line("ur")).toBe("💸 Rs 300 har banda");
 });
