@@ -1,12 +1,15 @@
 import { markPaid } from "@/app/p/[slug]/actions";
 import { formatPkr } from "@/lib/money";
 import type { Payer } from "@/lib/payments";
+import { paymentText } from "@/lib/whatsapp";
 import { SubmitButton } from "./SubmitButton";
+import { WhatsAppLink } from "./WhatsAppLink";
 
-type Props = { slug: string; payers: Payer[]; cost: number };
+type Props = { slug: string; title: string; payers: Payer[]; cost: number };
 
-export function Payments({ slug, payers, cost }: Props) {
+export function Payments({ slug, title, payers, cost }: Props) {
   if (cost === 0 || payers.length === 0) return null;
+  const open = payers.filter((payer) => !payer.paid).map((payer) => payer.name);
   const paid = payers.filter((payer) => payer.paid).length;
   return (
     <>
@@ -33,6 +36,16 @@ export function Payments({ slug, payers, cost }: Props) {
           </li>
         ))}
       </ul>
+      {open.length > 0 && (
+        <>
+          <WhatsAppLink text={paymentText({ title }, open, cost, "en")}>
+            Send a reminder
+          </WhatsAppLink>
+          <WhatsAppLink text={paymentText({ title }, open, cost, "ur")}>
+            Send it in Roman Urdu
+          </WhatsAppLink>
+        </>
+      )}
     </>
   );
 }
