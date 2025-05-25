@@ -284,3 +284,19 @@ summary {
   background: var(--teal-soft);
   border-radius: var(--radius) var(--radius) 0 var(--radius);
 }
+
+/* Only for screen readers */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.rows .button {
+  min-height: 2.75rem;
+  margin: 0.25rem 0;
+  padding: 0 1rem;
+}
