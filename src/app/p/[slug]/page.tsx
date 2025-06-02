@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ClosedVote } from "@/components/ClosedVote";
+import { Comments } from "@/components/Comments";
 import { ConfirmedPlan } from "@/components/ConfirmedPlan";
 import { ConfirmPanel } from "@/components/ConfirmPanel";
 import { CopyLink } from "@/components/CopyLink";
@@ -13,6 +14,7 @@ import { Standing } from "@/components/Standing";
 import { VoteForm } from "@/components/VoteForm";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { Wheel } from "@/components/Wheel";
+import { getComments } from "@/lib/comments";
 import { formatDate, today } from "@/lib/dates";
 import { getDb } from "@/lib/db";
 import { getIdeas } from "@/lib/ideas";
@@ -60,6 +62,7 @@ export default async function PlanPage({ params }: Props) {
   };
   const payers = token ? await getPayers(db, plan) : [];
   const ideas = await getIdeas(db, plan);
+  const comments = await getComments(db, plan);
   const late = plan.lastDay !== "" && plan.lastDay < today();
   const url = `${await getOrigin()}/p/${plan.slug}`;
   const share = { url, exact: plan.finalCost !== null };
@@ -158,6 +161,7 @@ export default async function PlanPage({ params }: Props) {
           <Ideas slug={plan.slug} ideas={ideas} canSuggest={mine !== null && !late} />
         </>
       )}
+      <Comments slug={plan.slug} comments={comments} voterId={mine} />
     </main>
   );
 }

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { addComment } from "@/lib/comments";
 import { getDb } from "@/lib/db";
 import { field, readVote } from "@/lib/form";
 import { addIdea } from "@/lib/ideas";
@@ -14,8 +15,10 @@ import {
   checkCost,
   checkIdea,
   checkVote,
+  cleanLine,
   type Errors,
   type IdeaInput,
+  LIMITS,
   type VoteInput,
 } from "@/lib/validate";
 import { addVote, changeVote, getVoters } from "@/lib/votes";
@@ -109,4 +112,24 @@ export async function suggest(_: IdeaState, form: FormData): Promise<IdeaState> 
   }
   revalidatePath(`/p/${plan.slug}`, "layout");
   return { errors: {}, saved: true };
+}
+
+export type CommentState = { text?: string; errors: Errors };
+
+export async function comment(_: CommentState, form: FormData): Promise<CommentState> {
+  const db = await getDb();
+  const plan = await getPlan(db, field(form, "slug"));
+  const voter = plan && (await voterId(plan));
+  if (!voter) return { errors: { form: "Vote first, so that everyone knows who is talking." } };
+  const text = cleanLine(field(form, "text"));
+  if (!text) return { errors: { text: "Write something first." } };
+  if (text.length > LIMITS.comment) {
+    return { text, errors: { text: `Keep this under ${LIMITS.comment} letters.` } };
+  }
+  if (!(await isAllowed("write", plan.slug))) return { text, errors: { form: TOO_MANY } };
+  if (!(await addComment(db, plan, voter, text))) {
+    return { text, errors: { form: "This plan has no room for more comments." } };
+  }
+  revalidatePath(`/p/${plan.slug}`);
+  return { errors: {} };
 }
