@@ -6,6 +6,7 @@ import { ConfirmedPlan } from "@/components/ConfirmedPlan";
 import { ConfirmPanel } from "@/components/ConfirmPanel";
 import { CopyLink } from "@/components/CopyLink";
 import { CostForm } from "@/components/CostForm";
+import { Ideas } from "@/components/Ideas";
 import { Payments } from "@/components/Payments";
 import { RemoveButton } from "@/components/RemoveButton";
 import { Standing } from "@/components/Standing";
@@ -14,6 +15,7 @@ import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { Wheel } from "@/components/Wheel";
 import { formatDate, today } from "@/lib/dates";
 import { getDb } from "@/lib/db";
+import { getIdeas } from "@/lib/ideas";
 import { getOrigin } from "@/lib/origin";
 import { getPayers } from "@/lib/payments";
 import { hostToken, loadPlan, voterId } from "@/lib/session";
@@ -57,6 +59,7 @@ export default async function PlanPage({ params }: Props) {
     cost: plan.finalCost ?? plan.confirmed.cost,
   };
   const payers = token ? await getPayers(db, plan) : [];
+  const ideas = await getIdeas(db, plan);
   const late = plan.lastDay !== "" && plan.lastDay < today();
   const url = `${await getOrigin()}/p/${plan.slug}`;
   const share = { url, exact: plan.finalCost !== null };
@@ -149,6 +152,7 @@ export default async function PlanPage({ params }: Props) {
               name={token ? plan.hostName : undefined}
             />
           )}
+          <Ideas slug={plan.slug} ideas={ideas} canSuggest={mine !== null && !late} />
         </>
       )}
     </main>

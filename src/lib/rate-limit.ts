@@ -7,6 +7,7 @@ const MINUTE = 60_000;
 const RULES = {
   create: { max: 30, time: 60 * MINUTE },
   vote: { max: 60, time: 10 * MINUTE },
+  write: { max: 60, time: 10 * MINUTE },
 };
 
 /** Counts one hit. Returns false once there were too many in the current stretch of time. */

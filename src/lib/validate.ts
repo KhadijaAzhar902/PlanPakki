@@ -120,6 +120,16 @@ export function checkPlan(input: PlanInput, now?: number): Checked<NewPlan> {
   return { ok: true, value: { ...details.value, options } };
 }
 
+export type IdeaInput = { title: string; place: string };
+
+export function checkIdea(input: IdeaInput): Checked<IdeaInput> {
+  const errors: Errors = {};
+  const title = text(errors, "title", input.title, LIMITS.title, "What is your idea?");
+  const place = text(errors, "place", input.place, LIMITS.place);
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  return { ok: true, value: { title, place } };
+}
+
 export type VoteInput = { name: string; answers: Record<string, string> };
 
 export function checkVote(input: VoteInput, optionIds: string[]): Checked<NewVote> {
