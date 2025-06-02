@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { field, readDetails, readOption } from "@/lib/form";
+import { removeIdea } from "@/lib/ideas";
 import { addOption, changeDetails, changeOption, deletePlan, removeOption } from "@/lib/plans";
 import { planOfHost } from "@/lib/session";
 import {
@@ -45,10 +46,12 @@ export async function saveOption(
   if (!checked.ok) return { input, errors: checked.errors };
   const db = await getDb();
   const id = field(form, "option");
+  const idea = field(form, "idea");
   const saved = id
     ? await changeOption(db, plan, id, checked.value)
     : await addOption(db, plan, checked.value);
   if (!saved) return { input, errors: { form: "This was not possible. Reload the page." } };
+  if (idea) await removeIdea(db, plan, idea);
   revalidatePath(`/p/${plan.slug}`, "layout");
   return { input, errors: {}, saved: true };
 }
@@ -72,4 +75,11 @@ export async function dropPlan(form: FormData): Promise<void> {
   if (!plan) return;
   await deletePlan(await getDb(), plan.id);
   redirect("/");
+}
+
+export async function dropIdea(form: FormData): Promise<void> {
+  const plan = await planOfHost(field(form, "slug"));
+  if (!plan) return;
+  await removeIdea(await getDb(), plan, field(form, "idea"));
+  revalidatePath(`/p/${plan.slug}`, "layout");
 }

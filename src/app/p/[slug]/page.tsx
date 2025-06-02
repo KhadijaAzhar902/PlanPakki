@@ -110,7 +110,10 @@ export default async function PlanPage({ params }: Props) {
           <p>Anyone with this link can vote. They do not need an account.</p>
           <WhatsAppLink text={inviteText(plan, url)}>Invite on WhatsApp</WhatsAppLink>
           <CopyLink label="Link for friends" url={url} />
-          <Link href={`/p/${plan.slug}/manage`}>Change something in this plan</Link>
+          <Link href={`/p/${plan.slug}/manage`}>
+            Change something in this plan
+            {ideas.length > 0 && ` (new ideas: ${ideas.length})`}
+          </Link>
           <details>
             <summary>Manage this plan from another device</summary>
             <p>Keep this link to yourself. Whoever opens it can decide the plan.</p>
