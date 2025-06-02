@@ -1,14 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { addComment } from "@/lib/comments";
+import { addComment, removeComment } from "@/lib/comments";
 import { getDb } from "@/lib/db";
 import { field, readVote } from "@/lib/form";
 import { addIdea } from "@/lib/ideas";
 import { setPaid } from "@/lib/payments";
 import { confirmPlan, getPlan, reopenPlan, setFinalCost } from "@/lib/plans";
 import { isAllowed, TOO_MANY } from "@/lib/rate-limit";
-import { planOfHost, rememberVoter, voterId } from "@/lib/session";
+import { hostToken, planOfHost, rememberVoter, voterId } from "@/lib/session";
 import { spin } from "@/lib/spins";
 import { countVotes, findLeaders } from "@/lib/tally";
 import {
@@ -132,4 +132,15 @@ export async function comment(_: CommentState, form: FormData): Promise<CommentS
   }
   revalidatePath(`/p/${plan.slug}`);
   return { errors: {} };
+}
+
+export async function dropComment(form: FormData): Promise<void> {
+  const db = await getDb();
+  const plan = await getPlan(db, field(form, "slug"));
+  if (!plan) return;
+  const host = await hostToken(plan);
+  const voter = await voterId(plan);
+  if (!host && !voter) return;
+  await removeComment(db, plan, field(form, "comment"), host ? null : voter);
+  revalidatePath(`/p/${plan.slug}`);
 }

@@ -161,7 +161,7 @@ export default async function PlanPage({ params }: Props) {
           <Ideas slug={plan.slug} ideas={ideas} canSuggest={mine !== null && !late} />
         </>
       )}
-      <Comments slug={plan.slug} comments={comments} voterId={mine} />
+      <Comments slug={plan.slug} comments={comments} voterId={mine} host={token !== null} />
     </main>
   );
 }
