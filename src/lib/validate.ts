@@ -6,6 +6,7 @@ import { parsePkr } from "./money";
 export const LIMITS = {
   options: 8,
   voters: 50,
+  ideas: 20,
   title: 80,
   name: 40,
   note: 300,
