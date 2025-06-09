@@ -1,0 +1,21 @@
+.ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.ideas a {
+  display: grid;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  color: var(--ink);
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.ideas a[aria-current] {
+  border-color: var(--pink);
+}
