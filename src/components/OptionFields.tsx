@@ -2,6 +2,7 @@ import { KINDS } from "@/lib/kinds";
 import { type Errors, LIMITS, type OptionInput } from "@/lib/validate";
 import { Field } from "./Field";
 import styles from "./OptionFields.module.css";
+import { WeekendPicker } from "./WeekendPicker";
 
 type Props = { prefix?: string; values?: Partial<OptionInput>; errors: Errors; today: string };
 
@@ -39,6 +40,7 @@ export function OptionFields({ prefix = "", values, errors, today }: Props) {
         <Field label="Date" {...props("date")} type="date" min={today} />
         <Field label="Time" {...props("time")} type="time" />
       </div>
+      <WeekendPicker field={`${prefix}date`} today={today} />
       <Field
         label="Cost per person in rupees"
         hint="A guess is fine. Write 0 if it is free."
