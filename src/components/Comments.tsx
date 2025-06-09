@@ -5,6 +5,7 @@ import type { Comment } from "@/lib/comments";
 import { LIMITS } from "@/lib/validate";
 import { Field } from "./Field";
 import { FormEnd } from "./FormEnd";
+import { Friend } from "./Friend";
 import { RemoveButton } from "./RemoveButton";
 import { useKeepForm } from "./useKeepForm";
 
@@ -40,7 +41,10 @@ export function Comments({ slug, comments, voterId, host }: Props) {
           {comments.map((one) => (
             <li key={one.id}>
               <span>
-                <strong>{one.from}</strong> {one.text}
+                <strong>
+                  <Friend name={one.from} />
+                </strong>{" "}
+                {one.text}
               </span>
               {(host || one.voterId === voterId) && (
                 <form action={dropComment}>

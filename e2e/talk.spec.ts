@@ -38,11 +38,11 @@ test("friends talk, and only the writer and the host can remove a comment", asyn
   await vote(zara, url, "Zara", ["Bowling"]);
   await ali.getByLabel("Say something to the group").fill("<b>I can drive</b>");
   await ali.getByRole("button", { name: "Send" }).click();
-  await expect(ali.getByText("Ali <b>I can drive</b>")).toBeVisible();
+  await expect(ali.getByText("<b>I can drive</b>")).toBeVisible();
   await expect(ali.getByLabel("Say something to the group")).toHaveValue("");
 
   await zara.reload();
-  await expect(zara.getByText("Ali <b>I can drive</b>")).toBeVisible();
+  await expect(zara.getByText("<b>I can drive</b>")).toBeVisible();
   await expect(zara.getByRole("button", { name: "Remove" })).toHaveCount(0);
   await host.reload();
   host.on("dialog", (dialog) => dialog.accept());
