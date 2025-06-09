@@ -3,6 +3,7 @@ import { mapsUrl } from "@/lib/maps";
 import type { Option } from "@/lib/plans";
 import type { Result } from "@/lib/tally";
 import type { Language } from "@/lib/whatsapp";
+import { Confetti } from "./Confetti";
 import styles from "./ConfirmedPlan.module.css";
 import { GroupCost } from "./GroupCost";
 import { Results } from "./Results";
@@ -34,6 +35,7 @@ export function ConfirmedPlan({
   return (
     <>
       <section className={styles.confirmed} aria-label="Confirmed plan">
+        <Confetti decision={option.id} />
         <p className={styles.stamp}>Pakki!</p>
         <Ticket option={option}>
           <GroupCost
