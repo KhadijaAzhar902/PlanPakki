@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { spinWheel } from "@/app/p/[slug]/actions";
 import { KINDS } from "@/lib/kinds";
 import type { Option } from "@/lib/plans";
@@ -10,15 +10,29 @@ import styles from "./Wheel.module.css";
 
 type Props = { slug: string; tied: Option[]; winner: Option | null; canSpin: boolean };
 
-const SPIN_TIME = 4200;
+/** How long the wheel turns. People who prefer less motion do not wait. */
+function spinTime(): number {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 4200;
+}
 
 export function Wheel({ slug, tied, winner, canSpin }: Props) {
   const router = useRouter();
   const [spun, setSpun] = useState<string>();
   const [spinning, setSpinning] = useState(false);
   const [failed, setFailed] = useState(false);
+  // A winner that was there from the start needs no show. One that arrives later turns the wheel.
+  const [known, setKnown] = useState(winner?.id);
+  const [turned, setTurned] = useState(false);
+  const arrived = winner && winner.id !== known && !spun;
   const stop = tied.findIndex((option) => option.id === (spun ?? winner?.id));
-  const angle = stop < 0 ? 0 : landingAngle(stop, tied.length, spun ? 5 : 0);
+  const angle = stop < 0 ? 0 : landingAngle(stop, tied.length, spun || arrived || turned ? 5 : 0);
+
+  useEffect(() => {
+    if (!arrived) return;
+    setTurned(true);
+    const timer = setTimeout(() => setKnown(winner.id), spinTime());
+    return () => clearTimeout(timer);
+  }, [arrived, winner]);
 
   async function onSpin() {
     setSpinning(true);
@@ -28,8 +42,7 @@ export function Wheel({ slug, tied, winner, canSpin }: Props) {
       // Null means that a new vote has just ended the tie, so there is nothing to wait for
       if (winnerId) {
         setSpun(winnerId);
-        const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        await new Promise((resolve) => setTimeout(resolve, still ? 0 : SPIN_TIME));
+        await new Promise((resolve) => setTimeout(resolve, spinTime()));
       }
       router.refresh();
     } catch {
@@ -62,7 +75,7 @@ export function Wheel({ slug, tied, winner, canSpin }: Props) {
         </svg>
       </div>
       <p role="status">
-        {!spinning && winner && (
+        {!spinning && !arrived && winner && (
           <>
             The wheel says <strong>{winner.title}</strong>.
           </>
