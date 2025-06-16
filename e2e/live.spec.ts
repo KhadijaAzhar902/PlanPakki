@@ -23,3 +23,13 @@ test("votes, the wheel and the decision appear on open pages", async ({ newPhone
     .click();
   await expect(ali.getByText("Pakki!", { exact: true })).toBeVisible({ timeout: 15_000 });
 });
+
+test("the app can be installed", async ({ page, request }) => {
+  await page.goto("/");
+  const link = await page.locator("link[rel=manifest]").getAttribute("href");
+  const manifest = await (await request.get(link ?? "")).json();
+  expect(manifest.display).toBe("standalone");
+  for (const { src, type } of manifest.icons) {
+    expect((await request.get(src)).headers()["content-type"], src).toContain(type);
+  }
+});
