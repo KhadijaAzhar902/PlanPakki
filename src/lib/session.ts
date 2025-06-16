@@ -1,7 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { getDb } from "./db";
-import { getPlan, isHost, type Plan } from "./plans";
+import { findPlans, getPlan, isHost, type Plan, type PlanLink } from "./plans";
 import { findVoter } from "./votes";
 
 const HALF_A_YEAR = 180 * 24 * 60 * 60;
@@ -46,4 +46,11 @@ export const loadPlan = cache(async (slug: string) => getPlan(await getDb(), slu
 export async function planOfHost(slug: string): Promise<Plan | null> {
   const plan = await getPlan(await getDb(), slug);
   return plan && (await hostToken(plan)) ? plan : null;
+}
+
+/** The plans that were made or voted on from this browser. */
+export async function myPlans(): Promise<PlanLink[]> {
+  const names = (await cookies()).getAll().map((cookie) => cookie.name);
+  const slugs = names.flatMap((name) => name.match(/^(?:host|voter)_(.+)$/)?.[1] ?? []);
+  return slugs.length > 0 ? findPlans(await getDb(), slugs) : [];
 }
