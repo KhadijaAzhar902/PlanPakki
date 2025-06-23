@@ -15,6 +15,31 @@
   --radius: 14px;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #fbeaf3;
+    --muted: #cbb0d3;
+    --page: #1d0f27;
+    --card: #2e1a3b;
+    --line: #6b4a7a;
+    --pink: #ff8fbb;
+    --pink-dark: #ffb0cf;
+    --on-pink: #2b1038;
+    --marigold-soft: #4a3512;
+    --teal: #7fd8c8;
+    --teal-soft: #12463f;
+    --red: #ffaca5;
+    color-scheme: dark;
+  }
+
+  /* The painted edge stays the same by day and by night */
+  .top {
+    --pink: #a30d4e;
+    --on-pink: #ffffff;
+    --teal: #0a8f7e;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -215,7 +240,8 @@ a {
   display: none;
 }
 
-.button.whatsapp {
+.button.whatsapp,
+.button.whatsapp:hover {
   background: var(--teal);
   border-color: var(--teal);
 }
