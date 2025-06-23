@@ -132,7 +132,9 @@ export default async function PlanPage({ params }: Props) {
       {!plan.confirmed && (
         <>
           {plan.lastDay && !late && <p>Vote by the end of {formatDate(plan.lastDay)}.</p>}
-          <Standing leaders={leaders} voters={voters.length} />
+          <div role="status">
+            <Standing leaders={leaders} voters={voters.length} />
+          </div>
           {leaders.length > 1 && (
             <Wheel
               key={leaders.map((option) => option.id).join()}
