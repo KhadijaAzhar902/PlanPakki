@@ -16,6 +16,10 @@ test("friends vote, the wheel breaks the tie and the plan is shared", async ({ n
   await expect(host.getByText("Chai and paratha works for the most people.")).toBeVisible();
   await expect(host.getByText("Works for 2 of 2")).toBeVisible();
 
+  await host.getByText("See all votes in one table").click();
+  const row = host.getByRole("row", { name: /Zara/ });
+  await expect(row.getByRole("cell")).toHaveText(["Yes", "No", "No"]);
+
   await answer(zara, "Bowling", "Yes");
   await zara.getByRole("button", { name: "Update my vote" }).click();
   await expect(zara.getByText("It’s a tie between Chai and paratha and Bowling.")).toBeVisible();
