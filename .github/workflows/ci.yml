@@ -34,3 +34,14 @@ jobs:
       - if: runner.os == 'Linux'
         run: npx playwright install --with-deps chromium
       - run: npm run e2e
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build -t planpakki .
+      - run: docker run -d --name app --read-only --tmpfs /tmp -v data:/app/data -p 3000:3000 planpakki
+      - run: curl --fail --retry 20 --retry-delay 1 --retry-all-errors http://localhost:3000/health
