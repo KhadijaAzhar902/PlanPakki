@@ -16,6 +16,9 @@ for (const colorScheme of ["light", "dark"] as const) {
     const host = await newPhone({ colorScheme, reducedMotion: "reduce" });
     await host.goto("/");
     expect(await problems(host)).toEqual([]);
+    await host.getByRole("link", { name: "Privacy" }).click();
+    await expect(host.getByRole("heading", { name: "Privacy" })).toBeVisible();
+    expect(await problems(host)).toEqual([]);
     await host.goto("/new");
     await host.getByRole("button", { name: "Make the plan" }).click();
     await expect(host.getByText("Give your plan a name.")).toBeVisible();
