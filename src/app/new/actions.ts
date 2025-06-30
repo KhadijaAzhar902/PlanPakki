@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { deleteOldPlans } from "@/lib/cleanup";
 import { getDb } from "@/lib/db";
 import { readPlan } from "@/lib/form";
 import { createPlan } from "@/lib/plans";
@@ -15,7 +17,12 @@ export async function create(_: CreateState, form: FormData): Promise<CreateStat
   const checked = checkPlan(input);
   if (!checked.ok) return { input, errors: checked.errors };
   if (!(await isAllowed("create"))) return { input, errors: { form: TOO_MANY } };
-  const { slug, hostToken } = await createPlan(await getDb(), checked.value);
+  const db = await getDb();
+  const { slug, hostToken } = await createPlan(db, checked.value);
+  // After the answer has been sent, so that nobody has to wait for it
+  after(async () => {
+    await deleteOldPlans(db);
+  });
   await rememberHost(slug, hostToken);
   redirect(`/p/${slug}`);
 }
