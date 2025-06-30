@@ -1,0 +1,18 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    environment:
+      APP_URL: ${APP_URL:?Set APP_URL to the public address of the app}
+    ports:
+      # Only this computer. A proxy such as Caddy adds HTTPS and lets visitors in.
+      - "127.0.0.1:${PORT:-3000}:3000"
+    volumes:
+      - plans:/app/data
+
+volumes:
+  plans:

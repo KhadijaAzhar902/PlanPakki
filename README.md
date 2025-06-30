@@ -31,6 +31,8 @@ All settings are optional. Copy `.env.example` to `.env.local` to change them.
 | `DATABASE_URL`        | A file such as `file:data/planpakki.db`, or a hosted libSQL URL. |
 | `DATABASE_AUTH_TOKEN` | The token for a hosted database.                                 |
 
+[Hosting](docs/hosting.md) explains how to put the app on the internet.
+
 ## Who can do what
 
 There are no accounts. Whoever has the link of a plan can see it and vote. The browser that made
