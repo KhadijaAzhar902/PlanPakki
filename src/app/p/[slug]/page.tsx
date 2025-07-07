@@ -13,17 +13,14 @@ import { Standing } from "@/components/Standing";
 import { VoteForm } from "@/components/VoteForm";
 import { VoteTable } from "@/components/VoteTable";
 import { Wheel } from "@/components/Wheel";
-import { getComments } from "@/lib/comments";
 import { formatDate, today } from "@/lib/dates";
 import { getDb } from "@/lib/db";
-import { getIdeas } from "@/lib/ideas";
-import { getOrigin } from "@/lib/origin";
+import { planUrl } from "@/lib/origin";
 import { getPayers } from "@/lib/payments";
 import { hostToken, loadPlan, voterId } from "@/lib/session";
 import { getSpin } from "@/lib/spins";
 import { countVotes, findLeaders } from "@/lib/tally";
-import { planVersion } from "@/lib/version";
-import { getVoters } from "@/lib/votes";
+import { loadOverview } from "@/lib/version";
 import { confirmedText } from "@/lib/whatsapp";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -46,9 +43,12 @@ export default async function PlanPage({ params }: Props) {
   const plan = await loadPlan((await params).slug);
   if (!plan) notFound();
   const db = await getDb();
-  const token = await hostToken(plan);
-  const voters = await getVoters(db, plan);
-  const mine = await voterId(plan);
+  const [token, mine, url, { voters, ideas, comments, version }] = await Promise.all([
+    hostToken(plan),
+    voterId(plan),
+    planUrl(plan.slug),
+    loadOverview(db, plan),
+  ]);
   const me = voters.find((voter) => voter.id === mine);
   const results = countVotes(plan.options, voters);
   const leaders = findLeaders(plan.options, results);
@@ -60,14 +60,11 @@ export default async function PlanPage({ params }: Props) {
     cost: plan.finalCost ?? plan.confirmed.cost,
   };
   const payers = token ? await getPayers(db, plan) : [];
-  const ideas = await getIdeas(db, plan);
-  const comments = await getComments(db, plan);
   const late = plan.lastDay !== "" && plan.lastDay < today();
-  const url = `${await getOrigin()}/p/${plan.slug}`;
   const share = { url, exact: plan.finalCost !== null };
   return (
     <main className="stack">
-      <LiveUpdates slug={plan.slug} version={await planVersion(db, plan)} />
+      <LiveUpdates slug={plan.slug} version={version} />
       <div>
         <h1>{plan.title}</h1>
         <p className="quiet">Planned by {plan.hostName}</p>
