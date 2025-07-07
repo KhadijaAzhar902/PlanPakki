@@ -5,16 +5,13 @@ import { ClosedVote } from "@/components/ClosedVote";
 import { Comments } from "@/components/Comments";
 import { ConfirmedPlan } from "@/components/ConfirmedPlan";
 import { ConfirmPanel } from "@/components/ConfirmPanel";
-import { CopyLink } from "@/components/CopyLink";
-import { CostForm } from "@/components/CostForm";
 import { Ideas } from "@/components/Ideas";
+import { InvitePanel } from "@/components/InvitePanel";
 import { LiveUpdates } from "@/components/LiveUpdates";
-import { Payments } from "@/components/Payments";
-import { RemoveButton } from "@/components/RemoveButton";
+import { SettledPanel } from "@/components/SettledPanel";
 import { Standing } from "@/components/Standing";
 import { VoteForm } from "@/components/VoteForm";
 import { VoteTable } from "@/components/VoteTable";
-import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { Wheel } from "@/components/Wheel";
 import { getComments } from "@/lib/comments";
 import { formatDate, today } from "@/lib/dates";
@@ -27,9 +24,7 @@ import { getSpin } from "@/lib/spins";
 import { countVotes, findLeaders } from "@/lib/tally";
 import { planVersion } from "@/lib/version";
 import { getVoters } from "@/lib/votes";
-import { confirmedText, inviteText } from "@/lib/whatsapp";
-
-import { reopen } from "./actions";
+import { confirmedText } from "@/lib/whatsapp";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -93,41 +88,9 @@ export default async function PlanPage({ params }: Props) {
           url={url}
         />
       )}
-      {token && plan.confirmed && (
-        <section className="panel">
-          <h2>Money</h2>
-          <CostForm slug={plan.slug} finalCost={plan.finalCost} />
-          <Payments slug={plan.slug} title={plan.title} payers={payers} cost={settled?.cost ?? 0} />
-        </section>
-      )}
-      {token && plan.confirmed && (
-        <form action={reopen}>
-          <input type="hidden" name="slug" value={plan.slug} />
-          <RemoveButton
-            label="Change the decision"
-            question="Open the voting again? Friends will no longer see this plan as confirmed."
-          />
-          <p>
-            <Link href={`/p/${plan.slug}/manage`}>Manage or delete this plan</Link>
-          </p>
-        </form>
-      )}
-      {token && !plan.confirmed && (
-        <section className="panel">
-          <h2>Get your friends to vote</h2>
-          <p>Anyone with this link can vote. They do not need an account.</p>
-          <WhatsAppLink text={inviteText(plan, url)}>Invite on WhatsApp</WhatsAppLink>
-          <CopyLink label="Link for friends" url={url} />
-          <Link href={`/p/${plan.slug}/manage`}>
-            Change something in this plan
-            {ideas.length > 0 && ` (new ideas: ${ideas.length})`}
-          </Link>
-          <details>
-            <summary>Manage this plan from another device</summary>
-            <p>Keep this link to yourself. Whoever opens it can decide the plan.</p>
-            <CopyLink label="Your private host link" url={`${url}/host#${token}`} />
-          </details>
-        </section>
+      {token && settled && <SettledPanel plan={plan} payers={payers} cost={settled.cost} />}
+      {token && !settled && (
+        <InvitePanel plan={plan} url={url} token={token} ideas={ideas.length} />
       )}
       {!plan.confirmed && (
         <>
