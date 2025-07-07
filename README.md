@@ -42,6 +42,8 @@ confirm that plan any more.
 The address of a visitor is only used to limit floods. Behind a proxy, make sure that the proxy
 adds the visitor's address to `X-Forwarded-For`.
 
+[Security](SECURITY.md) explains how plans are protected.
+
 ## Checks
 
 ```
