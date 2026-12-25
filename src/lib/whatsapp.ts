@@ -1,4 +1,4 @@
-import { formatDate, formatTime } from "./dates";
+import { formatDate, formatDateUrdu, formatTime, formatTimeUrdu } from "./dates";
 import { KINDS } from "./kinds";
 import { formatPkr } from "./money";
 import type { NewOption } from "./validate";
@@ -18,19 +18,40 @@ export function inviteText(plan: { title: string; hostName: string }, url: strin
 
 export type Coming = { yes: string[]; maybe: string[] };
 
+export type Language = "en" | "ur";
+
+const WORDS = {
+  en: {
+    when: (date: string, time: string) => `${formatDate(date)}, ${formatTime(time)}`,
+    cost: (amount: string) => `About ${amount} each`,
+    free: "Free",
+    coming: "Coming",
+    maybe: "Maybe",
+  },
+  ur: {
+    when: (date: string, time: string) => `${formatDateUrdu(date)}, ${formatTimeUrdu(time)}`,
+    cost: (amount: string) => `Taqreeban ${amount} har banda`,
+    free: "Muft",
+    coming: "Aa rahe hain",
+    maybe: "Shayad",
+  },
+};
+
 export function confirmedText(
   plan: { title: string },
   option: NewOption,
   url: string,
   { yes, maybe }: Coming = { yes: [], maybe: [] },
+  language: Language = "en",
 ): string {
+  const words = WORDS[language];
   const facts = [
     `${KINDS[option.kind].emoji} ${option.title}`,
     option.place && `📍 ${option.place}`,
-    `🗓️ ${formatDate(option.date)}, ${formatTime(option.time)}`,
-    `💸 ${option.cost > 0 ? `About ${formatPkr(option.cost)} each` : "Free"}`,
-    yes.length > 0 && `🙋 Coming: ${yes.join(", ")}`,
-    maybe.length > 0 && `🤔 Maybe: ${maybe.join(", ")}`,
+    `🗓️ ${words.when(option.date, option.time)}`,
+    `💸 ${option.cost > 0 ? words.cost(formatPkr(option.cost)) : words.free}`,
+    yes.length > 0 && `🙋 ${words.coming}: ${yes.join(", ")}`,
+    maybe.length > 0 && `🤔 ${words.maybe}: ${maybe.join(", ")}`,
   ];
   return [`✅ *${plan.title}: plan pakki!*`, "", ...facts.filter(Boolean), "", url].join("\n");
 }

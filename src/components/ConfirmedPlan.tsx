@@ -2,10 +2,11 @@ import { googleCalendarUrl } from "@/lib/calendar";
 import { mapsUrl } from "@/lib/maps";
 import type { Option } from "@/lib/plans";
 import type { Result } from "@/lib/tally";
+import type { Language } from "@/lib/whatsapp";
 import styles from "./ConfirmedPlan.module.css";
 import { Results } from "./Results";
+import { ShareMessage } from "./ShareMessage";
 import { Ticket } from "./Ticket";
-import { WhatsAppLink } from "./WhatsAppLink";
 
 type Props = {
   title: string;
@@ -13,11 +14,11 @@ type Props = {
   options: Option[];
   results: Map<string, Result>;
   voters: number;
-  shareText: string;
+  texts: Record<Language, string>;
   url: string;
 };
 
-export function ConfirmedPlan({ title, option, options, results, voters, shareText, url }: Props) {
+export function ConfirmedPlan({ title, option, options, results, voters, texts, url }: Props) {
   const others = options.filter((other) => other.id !== option.id);
   return (
     <>
@@ -27,7 +28,7 @@ export function ConfirmedPlan({ title, option, options, results, voters, shareTe
           <Results result={results.get(option.id)} voters={voters} />
         </Ticket>
       </section>
-      <WhatsAppLink text={shareText}>Share on WhatsApp</WhatsAppLink>
+      <ShareMessage texts={texts} />
       <nav className={styles.links} aria-label="Useful links">
         <a href={`${url}/calendar.ics`}>Add to my calendar</a>
         <a
