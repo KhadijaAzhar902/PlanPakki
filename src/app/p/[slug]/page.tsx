@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { CopyLink } from "@/components/CopyLink";
 import { Ticket } from "@/components/Ticket";
-import { loadPlan } from "@/lib/session";
+import { getOrigin } from "@/lib/origin";
+import { hostToken, loadPlan } from "@/lib/session";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -13,6 +15,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PlanPage({ params }: Props) {
   const plan = await loadPlan((await params).slug);
   if (!plan) notFound();
+  const token = await hostToken(plan);
+  const url = `${await getOrigin()}/p/${plan.slug}`;
   return (
     <main className="stack">
       <div>
@@ -20,6 +24,13 @@ export default async function PlanPage({ params }: Props) {
         <p className="quiet">Planned by {plan.hostName}</p>
       </div>
       {plan.note && <p>“{plan.note}”</p>}
+      {token && (
+        <section className="panel">
+          <h2>Get your friends to vote</h2>
+          <p>Anyone with this link can vote. They do not need an account.</p>
+          <CopyLink label="Link for friends" url={url} />
+        </section>
+      )}
       {plan.options.map((option) => (
         <Ticket key={option.id} option={option} />
       ))}

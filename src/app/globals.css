@@ -181,3 +181,36 @@ a {
 .field input[aria-invalid="true"] {
   border-color: var(--red);
 }
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--marigold-soft);
+  border-radius: var(--radius);
+}
+
+.copy {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 0.5rem;
+}
+
+.copy input {
+  min-width: 0;
+  padding: 0 0.75rem;
+  color: inherit;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+.copy p {
+  grid-column: 1 / -1;
+}
+
+.copy p:empty {
+  display: none;
+}
