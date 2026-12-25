@@ -5,8 +5,10 @@ import { getDb } from "@/lib/db";
 import { field, readVote } from "@/lib/form";
 import { confirmPlan, getPlan } from "@/lib/plans";
 import { planOfHost, rememberVoter, voterId } from "@/lib/session";
+import { spin } from "@/lib/spins";
+import { countVotes, findLeaders } from "@/lib/tally";
 import { checkVote, type Errors, type VoteInput } from "@/lib/validate";
-import { addVote, changeVote } from "@/lib/votes";
+import { addVote, changeVote, getVoters } from "@/lib/votes";
 
 export type VoteState = { input?: VoteInput; errors: Errors; saved?: boolean };
 
@@ -41,4 +43,13 @@ export async function confirm(form: FormData): Promise<void> {
   if (!plan) return;
   await confirmPlan(await getDb(), plan, field(form, "option"));
   revalidatePath(`/p/${plan.slug}`);
+}
+
+/** Returns the id of the winner, or null when there is no tie to break. */
+export async function spinWheel(slug: string): Promise<string | null> {
+  const db = await getDb();
+  const plan = await planOfHost(String(slug));
+  if (!plan || plan.confirmed) return null;
+  const tied = findLeaders(plan.options, countVotes(plan.options, await getVoters(db, plan)));
+  return (await spin(db, plan, tied))?.id ?? null;
 }
