@@ -32,6 +32,11 @@ export default async function PlanPage({ params }: Props) {
           <p>Anyone with this link can vote. They do not need an account.</p>
           <WhatsAppLink text={inviteText(plan, url)}>Invite on WhatsApp</WhatsAppLink>
           <CopyLink label="Link for friends" url={url} />
+          <details>
+            <summary>Manage this plan from another device</summary>
+            <p>Keep this link to yourself. Whoever opens it can decide the plan.</p>
+            <CopyLink label="Your private host link" url={`${url}/host#${token}`} />
+          </details>
         </section>
       )}
       {plan.options.map((option) => (

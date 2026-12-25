@@ -219,3 +219,10 @@ a {
   background: var(--teal);
   border-color: var(--teal);
 }
+
+summary {
+  min-height: 2.75rem;
+  align-content: center;
+  font-weight: 700;
+  cursor: pointer;
+}
