@@ -1,3 +1,4 @@
+import { googleCalendarUrl } from "@/lib/calendar";
 import type { Option } from "@/lib/plans";
 import type { Result } from "@/lib/tally";
 import styles from "./ConfirmedPlan.module.css";
@@ -6,6 +7,7 @@ import { Ticket } from "./Ticket";
 import { WhatsAppLink } from "./WhatsAppLink";
 
 type Props = {
+  title: string;
   option: Option;
   options: Option[];
   results: Map<string, Result>;
@@ -14,7 +16,7 @@ type Props = {
   url: string;
 };
 
-export function ConfirmedPlan({ option, options, results, voters, shareText, url }: Props) {
+export function ConfirmedPlan({ title, option, options, results, voters, shareText, url }: Props) {
   const others = options.filter((other) => other.id !== option.id);
   return (
     <>
@@ -27,6 +29,13 @@ export function ConfirmedPlan({ option, options, results, voters, shareText, url
       <WhatsAppLink text={shareText}>Share on WhatsApp</WhatsAppLink>
       <nav className={styles.links} aria-label="Useful links">
         <a href={`${url}/calendar.ics`}>Add to my calendar</a>
+        <a
+          href={googleCalendarUrl({ title }, option, url)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Google Calendar
+        </a>
       </nav>
       <details>
         <summary>See the other options</summary>

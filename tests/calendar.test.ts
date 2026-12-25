@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { calendarFile } from "@/lib/calendar";
+import { calendarFile, googleCalendarUrl } from "@/lib/calendar";
 import { chai } from "./helpers";
 
 const plan = { id: "abc", title: "Weekend" };
@@ -26,4 +26,15 @@ test("long lines are folded without breaking a letter", () => {
   expect(file.split("\r\n").every((line) => Buffer.byteLength(line) <= 75)).toBe(true);
   expect(file.replaceAll("\r\n ", "")).toContain(`SUMMARY:☕ ${title}\r\n`);
   expect(file).not.toContain("LOCATION");
+});
+
+test("the Google Calendar link carries the same facts", () => {
+  const { searchParams } = new URL(googleCalendarUrl(plan, { ...chai, title: "A & B" }, url));
+  expect(Object.fromEntries(searchParams)).toEqual({
+    action: "TEMPLATE",
+    text: "☕ A & B",
+    dates: "20270508T130000Z/20270508T150000Z",
+    details: `Weekend\n${url}`,
+    location: "Gulshan",
+  });
 });

@@ -56,6 +56,7 @@ export default async function PlanPage({ params }: Props) {
       {plan.note && <p>“{plan.note}”</p>}
       {plan.confirmed && (
         <ConfirmedPlan
+          title={plan.title}
           option={plan.confirmed}
           options={plan.options}
           results={results}

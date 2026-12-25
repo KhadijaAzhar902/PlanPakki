@@ -59,3 +59,15 @@ export function calendarFile(
     .map(fold)
     .join("\r\n");
 }
+
+export function googleCalendarUrl(plan: { title: string }, option: NewOption, url: string): string {
+  const start = startOf(option);
+  const query = new URLSearchParams({
+    action: "TEMPLATE",
+    text: `${KINDS[option.kind].emoji} ${option.title}`,
+    dates: `${stamp(start)}/${stamp(start + 2 * HOUR)}`,
+    details: `${plan.title}\n${url}`,
+    location: option.place,
+  });
+  return `https://calendar.google.com/calendar/render?${query}`;
+}
