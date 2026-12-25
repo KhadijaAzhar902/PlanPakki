@@ -34,6 +34,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           </Link>
         </header>
         <div className="shell">{children}</div>
+        <footer>
+          <Link href="/privacy">Privacy</Link>
+        </footer>
       </body>
     </html>
   );
