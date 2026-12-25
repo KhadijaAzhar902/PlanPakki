@@ -7,6 +7,8 @@ export const LIMITS = {
   options: 8,
   voters: 50,
   ideas: 20,
+  comments: 200,
+  comment: 300,
   title: 80,
   name: 40,
   note: 300,

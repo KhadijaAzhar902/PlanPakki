@@ -129,6 +129,7 @@ export async function removeVoter(db: Client, plan: Plan, voterId: string): Prom
     [
       { sql: `DELETE FROM votes WHERE voter_id IN (${mine})`, args: [voterId, plan.id] },
       { sql: `DELETE FROM ideas WHERE voter_id IN (${mine})`, args: [voterId, plan.id] },
+      { sql: `DELETE FROM comments WHERE voter_id IN (${mine})`, args: [voterId, plan.id] },
       { sql: `DELETE FROM voters WHERE id IN (${mine})`, args: [voterId, plan.id] },
     ],
     "write",

@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { addComment } from "@/lib/comments";
 import { addIdea } from "@/lib/ideas";
 import { confirmPlan, deletePlan, getPlan } from "@/lib/plans";
 import { spin } from "@/lib/spins";
@@ -13,6 +14,7 @@ test("nothing of a deleted plan is left in any table", async () => {
     await addVote(db, plan, { name: "Ali", answers: { [id]: "yes" } });
     const ali = (await getVoters(db, plan))[0]?.id ?? "";
     await addIdea(db, plan, ali, { title: "Karting", place: "" });
+    await addComment(db, plan, ali, "I can drive");
     await spin(db, plan, plan.options);
     await confirmPlan(db, plan, id);
     return plan;

@@ -69,4 +69,13 @@ export const migrations: string[][] = [
     )`,
     "CREATE INDEX ideas_by_voter ON ideas(voter_id)",
   ],
+  [
+    `CREATE TABLE comments (
+      id TEXT PRIMARY KEY,
+      voter_id TEXT NOT NULL REFERENCES voters(id),
+      text TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    )`,
+    "CREATE INDEX comments_by_voter ON comments(voter_id)",
+  ],
 ];
