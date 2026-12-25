@@ -1,10 +1,11 @@
 "use client";
 
-import { comment } from "@/app/p/[slug]/actions";
+import { comment, dropComment } from "@/app/p/[slug]/actions";
 import type { Comment } from "@/lib/comments";
 import { LIMITS } from "@/lib/validate";
 import { Field } from "./Field";
 import { FormEnd } from "./FormEnd";
+import { RemoveButton } from "./RemoveButton";
 import { useKeepForm } from "./useKeepForm";
 
 function CommentForm({ slug }: { slug: string }) {
@@ -25,9 +26,9 @@ function CommentForm({ slug }: { slug: string }) {
   );
 }
 
-type Props = { slug: string; comments: Comment[]; voterId: string | null };
+type Props = { slug: string; comments: Comment[]; voterId: string | null; host: boolean };
 
-export function Comments({ slug, comments, voterId }: Props) {
+export function Comments({ slug, comments, voterId, host }: Props) {
   if (!voterId && comments.length === 0) return null;
   // Counting my own comments empties my form after sending, but not when somebody else writes
   const mine = comments.filter((one) => one.voterId === voterId).length;
@@ -41,6 +42,13 @@ export function Comments({ slug, comments, voterId }: Props) {
               <span>
                 <strong>{one.from}</strong> {one.text}
               </span>
+              {(host || one.voterId === voterId) && (
+                <form action={dropComment}>
+                  <input type="hidden" name="slug" value={slug} />
+                  <input type="hidden" name="comment" value={one.id} />
+                  <RemoveButton label="Remove" question={`Remove “${one.text}”?`} />
+                </form>
+              )}
             </li>
           ))}
         </ul>
