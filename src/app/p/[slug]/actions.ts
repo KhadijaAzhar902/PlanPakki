@@ -3,13 +3,21 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { field, readVote } from "@/lib/form";
+import { addIdea } from "@/lib/ideas";
 import { setPaid } from "@/lib/payments";
 import { confirmPlan, getPlan, reopenPlan, setFinalCost } from "@/lib/plans";
 import { isAllowed, TOO_MANY } from "@/lib/rate-limit";
 import { planOfHost, rememberVoter, voterId } from "@/lib/session";
 import { spin } from "@/lib/spins";
 import { countVotes, findLeaders } from "@/lib/tally";
-import { checkCost, checkVote, type Errors, type VoteInput } from "@/lib/validate";
+import {
+  checkCost,
+  checkIdea,
+  checkVote,
+  type Errors,
+  type IdeaInput,
+  type VoteInput,
+} from "@/lib/validate";
 import { addVote, changeVote, getVoters } from "@/lib/votes";
 
 export type VoteState = { input?: VoteInput; errors: Errors; saved?: boolean };
@@ -83,4 +91,22 @@ export async function markPaid(form: FormData): Promise<void> {
   if (!plan) return;
   await setPaid(await getDb(), plan, field(form, "voter"), field(form, "paid") === "yes");
   revalidatePath(`/p/${plan.slug}`);
+}
+
+export type IdeaState = { input?: IdeaInput; errors: Errors; saved?: boolean };
+
+export async function suggest(_: IdeaState, form: FormData): Promise<IdeaState> {
+  const db = await getDb();
+  const plan = await getPlan(db, field(form, "slug"));
+  const voter = plan && (await voterId(plan));
+  if (!voter) return { errors: { form: "Vote first, so that everyone knows whose idea it is." } };
+  const input = { title: field(form, "title"), place: field(form, "place") };
+  const checked = checkIdea(input);
+  if (!checked.ok) return { input, errors: checked.errors };
+  if (!(await isAllowed("write", plan.slug))) return { input, errors: { form: TOO_MANY } };
+  if (!(await addIdea(db, plan, voter, checked.value))) {
+    return { input, errors: { form: "This plan takes no more ideas." } };
+  }
+  revalidatePath(`/p/${plan.slug}`, "layout");
+  return { errors: {}, saved: true };
 }

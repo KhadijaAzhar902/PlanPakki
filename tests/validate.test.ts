@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { checkOption, checkPlan, checkVote, cleanLine, LIMITS } from "@/lib/validate";
+import { checkIdea, checkOption, checkPlan, checkVote, cleanLine, LIMITS } from "@/lib/validate";
 
 const NOW = Date.parse("2027-05-03T12:00:00Z");
 const chai = {
@@ -78,4 +78,15 @@ test("a vote needs a name and at least one answer", () => {
 test("an unknown answer counts as a no", () => {
   const checked = checkVote({ name: "Ali", answers: { a: "definitely" } }, ["a"]);
   expect(checked).toMatchObject({ value: { answers: { a: "no" } } });
+});
+
+test("an idea needs a few words", () => {
+  expect(checkIdea({ title: " Karting ", place: "" })).toEqual({
+    ok: true,
+    value: { title: "Karting", place: "" },
+  });
+  expect(checkIdea({ title: " ", place: "x".repeat(200) })).toMatchObject({
+    ok: false,
+    errors: { title: "What is your idea?", place: expect.stringContaining("120") },
+  });
 });
