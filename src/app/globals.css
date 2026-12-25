@@ -1,0 +1,146 @@
+:root {
+  --ink: #2b1038;
+  --muted: #6b4f76;
+  --page: #fceef4;
+  --card: #ffffff;
+  --line: #dfb9cb;
+  --pink: #c8105f;
+  --pink-dark: #9c0b49;
+  --on-pink: #ffffff;
+  --marigold: #ffb703;
+  --marigold-soft: #ffe7a8;
+  --teal: #00695c;
+  --teal-soft: #cdeee6;
+  --red: #b3261e;
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color: var(--ink);
+  background: var(--page);
+  font-family: "Baloo Bhaijaan 2", system-ui, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+a {
+  color: var(--pink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.shell {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 0 1rem 4rem;
+}
+
+/* The scalloped edge of a painted truck */
+.top {
+  --scallop: 22px;
+  padding: 0.5rem 1rem calc(0.5rem + var(--scallop) / 2);
+  margin-bottom: 1.25rem;
+  text-align: center;
+  background:
+    radial-gradient(
+      circle at 50% 0,
+      var(--marigold) 0 9px,
+      var(--teal) 9.5px 10.5px,
+      transparent 11px
+    )
+    0 100% / var(--scallop) calc(var(--scallop) / 2) repeat-x,
+    linear-gradient(var(--pink) 0 0) 0 0 / 100% calc(100% - var(--scallop) / 2) no-repeat;
+}
+
+.brand {
+  color: var(--on-pink);
+  font-size: 1.375rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.top :focus-visible {
+  outline-color: var(--on-pink);
+}
+
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.quiet {
+  color: var(--muted);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.5rem 1.25rem;
+  color: var(--on-pink);
+  background: var(--pink);
+  border: 2px solid var(--pink);
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--pink-dark);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.button.plain {
+  color: var(--pink);
+  background: transparent;
+}
+
+.button.plain:hover {
+  background: var(--card);
+}
+
+.wide {
+  width: 100%;
+}
