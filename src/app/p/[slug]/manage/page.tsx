@@ -6,10 +6,11 @@ import { OptionForm } from "@/components/OptionForm";
 import { RemoveButton } from "@/components/RemoveButton";
 import { today } from "@/lib/dates";
 import { getDb } from "@/lib/db";
+import { getIdeas } from "@/lib/ideas";
 import { planOfHost } from "@/lib/session";
 import { LIMITS } from "@/lib/validate";
 import { getVoters } from "@/lib/votes";
-import { dropOption, dropPlan, dropVoter } from "./actions";
+import { dropIdea, dropOption, dropPlan, dropVoter } from "./actions";
 
 export const metadata: Metadata = { title: "Manage your plan" };
 
@@ -17,7 +18,9 @@ export default async function ManagePage({ params }: { params: Promise<{ slug: s
   const { slug } = await params;
   const plan = await planOfHost(slug);
   if (!plan) redirect(`/p/${encodeURIComponent(slug)}`);
-  const voters = await getVoters(await getDb(), plan);
+  const db = await getDb();
+  const voters = await getVoters(db, plan);
+  const ideas = await getIdeas(db, plan);
   return (
     <main className="stack">
       <Link href={`/p/${plan.slug}`}>Back to {plan.title}</Link>
@@ -40,6 +43,24 @@ export default async function ManagePage({ params }: { params: Promise<{ slug: s
                   />
                 </form>
               )}
+            </details>
+          ))}
+          {ideas.map((idea) => (
+            <details key={idea.id} className="fold">
+              <summary>
+                Idea from {idea.from}: {idea.title}
+              </summary>
+              {plan.options.length < LIMITS.options && (
+                <OptionForm slug={plan.slug} today={today()} idea={idea} />
+              )}
+              <form action={dropIdea}>
+                <input type="hidden" name="slug" value={plan.slug} />
+                <input type="hidden" name="idea" value={idea.id} />
+                <RemoveButton
+                  label="Remove this idea"
+                  question={`Remove the idea ${idea.title}?`}
+                />
+              </form>
             </details>
           ))}
           {plan.options.length < LIMITS.options && (
