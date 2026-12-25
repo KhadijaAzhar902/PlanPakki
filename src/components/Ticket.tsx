@@ -17,7 +17,7 @@ export function Ticket({ option, badge, children }: Props) {
       </div>
       <div className={styles.body}>
         {badge && <p className={styles.badge}>{badge}</p>}
-        <h3>{option.title}</h3>
+        <h2>{option.title}</h2>
         {option.place && <p>{option.place}</p>}
         <p className={styles.facts}>
           <span>
