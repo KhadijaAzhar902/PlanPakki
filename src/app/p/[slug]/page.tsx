@@ -11,7 +11,7 @@ import { getOrigin } from "@/lib/origin";
 import { hostToken, loadPlan, voterId } from "@/lib/session";
 import { countVotes, findLeaders } from "@/lib/tally";
 import { getVoters } from "@/lib/votes";
-import { inviteText } from "@/lib/whatsapp";
+import { confirmedText, inviteText } from "@/lib/whatsapp";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -42,6 +42,7 @@ export default async function PlanPage({ params }: Props) {
           options={plan.options}
           results={results}
           voters={voters.length}
+          shareText={confirmedText(plan, plan.confirmed, url)}
         />
       )}
       {token && !plan.confirmed && (

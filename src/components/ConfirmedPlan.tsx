@@ -3,10 +3,17 @@ import type { Result } from "@/lib/tally";
 import styles from "./ConfirmedPlan.module.css";
 import { Results } from "./Results";
 import { Ticket } from "./Ticket";
+import { WhatsAppLink } from "./WhatsAppLink";
 
-type Props = { option: Option; options: Option[]; results: Map<string, Result>; voters: number };
+type Props = {
+  option: Option;
+  options: Option[];
+  results: Map<string, Result>;
+  voters: number;
+  shareText: string;
+};
 
-export function ConfirmedPlan({ option, options, results, voters }: Props) {
+export function ConfirmedPlan({ option, options, results, voters, shareText }: Props) {
   const others = options.filter((other) => other.id !== option.id);
   return (
     <>
@@ -16,6 +23,7 @@ export function ConfirmedPlan({ option, options, results, voters }: Props) {
           <Results result={results.get(option.id)} voters={voters} />
         </Ticket>
       </section>
+      <WhatsAppLink text={shareText}>Share on WhatsApp</WhatsAppLink>
       <details>
         <summary>See the other options</summary>
         <div className="stack">
