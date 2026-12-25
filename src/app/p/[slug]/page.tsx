@@ -61,6 +61,7 @@ export default async function PlanPage({ params }: Props) {
           results={results}
           voters={voters.length}
           shareText={confirmedText(plan, plan.confirmed, url)}
+          url={url}
         />
       )}
       {token && !plan.confirmed && (
