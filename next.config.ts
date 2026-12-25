@@ -5,6 +5,10 @@ const config: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   poweredByHeader: false,
+  // The preview picture reads its font from this package while the app is running
+  outputFileTracingIncludes: {
+    "/p/[slug]/opengraph-image": ["node_modules/@fontsource/baloo-bhaijaan-2/files/*latin-700*"],
+  },
   headers: async () => [
     {
       source: "/:path*",
