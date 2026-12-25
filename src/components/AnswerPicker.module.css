@@ -46,3 +46,13 @@
   color: var(--card);
   background: var(--ink);
 }
+
+@media (forced-colors: active) {
+  .picker label:has(:checked) {
+    border: 4px solid Highlight;
+  }
+
+  .picker label:has(:checked)::after {
+    content: "✓";
+  }
+}
