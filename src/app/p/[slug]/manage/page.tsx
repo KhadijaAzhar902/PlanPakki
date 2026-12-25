@@ -21,6 +21,12 @@ export default async function ManagePage({ params }: { params: Promise<{ slug: s
       {!plan.confirmed && (
         <section className="stack">
           <h2>Options</h2>
+          {plan.options.map((option) => (
+            <details key={option.id} className="fold">
+              <summary>{option.title}</summary>
+              <OptionForm slug={plan.slug} today={today()} option={option} />
+            </details>
+          ))}
           {plan.options.length < LIMITS.options && (
             <details className="fold">
               <summary>Add an option</summary>
