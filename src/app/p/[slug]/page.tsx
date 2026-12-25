@@ -7,6 +7,7 @@ import { Standing } from "@/components/Standing";
 import { VoteForm } from "@/components/VoteForm";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { Wheel } from "@/components/Wheel";
+import { formatDate } from "@/lib/dates";
 import { getDb } from "@/lib/db";
 import { getOrigin } from "@/lib/origin";
 import { hostToken, loadPlan, voterId } from "@/lib/session";
@@ -19,7 +20,16 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const plan = await loadPlan((await params).slug);
-  return { title: plan?.title ?? "Plan not found" };
+  if (!plan) return { title: "Plan not found" };
+  const description = plan.confirmed
+    ? `Plan pakki: ${plan.confirmed.title}, ${formatDate(plan.confirmed.date)}`
+    : `${plan.hostName} is making a plan. Vote for what works for you.`;
+  return {
+    title: plan.title,
+    description,
+    robots: { index: false },
+    openGraph: { title: plan.title, description, siteName: "Plan Pakki" },
+  };
 }
 
 export default async function PlanPage({ params }: Props) {
