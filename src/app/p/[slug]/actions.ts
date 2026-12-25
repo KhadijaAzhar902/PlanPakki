@@ -4,9 +4,9 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { field, readVote } from "@/lib/form";
 import { getPlan } from "@/lib/plans";
-import { rememberVoter } from "@/lib/session";
+import { rememberVoter, voterId } from "@/lib/session";
 import { checkVote, type Errors, type VoteInput } from "@/lib/validate";
-import { addVote } from "@/lib/votes";
+import { addVote, changeVote } from "@/lib/votes";
 
 export type VoteState = { input?: VoteInput; errors: Errors; saved?: boolean };
 
@@ -23,9 +23,14 @@ export async function vote(_: VoteState, form: FormData): Promise<VoteState> {
   const input = readVote(form, ids);
   const checked = checkVote(input, ids);
   if (!checked.ok) return { input, errors: checked.errors };
-  const result = await addVote(db, plan, checked.value);
-  if ("refused" in result) return { input, errors: { name: REFUSED[result.refused] } };
-  await rememberVoter(plan.slug, result.token);
+  const voter = await voterId(plan);
+  const result = voter
+    ? await changeVote(db, plan, voter, checked.value)
+    : await addVote(db, plan, checked.value);
+  if ("refused" in result && result.refused) {
+    return { input, errors: { name: REFUSED[result.refused] } };
+  }
+  if ("token" in result) await rememberVoter(plan.slug, result.token);
   revalidatePath(`/p/${plan.slug}`);
   return { input, errors: {}, saved: true };
 }

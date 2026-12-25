@@ -1,6 +1,7 @@
 "use client";
 
 import { vote } from "@/app/p/[slug]/actions";
+import type { Voter } from "@/lib/answers";
 import type { Option } from "@/lib/plans";
 import type { Result } from "@/lib/tally";
 import { LIMITS } from "@/lib/validate";
@@ -16,10 +17,11 @@ type Props = {
   results: Map<string, Result>;
   leaders: Option[];
   voters: number;
+  mine?: Voter;
   name?: string;
 };
 
-export function VoteForm({ slug, options, results, leaders, voters, name }: Props) {
+export function VoteForm({ slug, options, results, leaders, voters, mine, name }: Props) {
   const badge = leaders.length > 1 ? "Tied" : "Winning";
   const { state, pending, form } = useKeepForm(vote, { errors: {} });
   const { input, errors, saved } = state;
@@ -36,7 +38,7 @@ export function VoteForm({ slug, options, results, leaders, voters, name }: Prop
           <AnswerPicker
             optionId={option.id}
             title={option.title}
-            value={input?.answers[option.id]}
+            value={(input ?? mine)?.answers[option.id]}
           />
         </Ticket>
       ))}
@@ -49,15 +51,15 @@ export function VoteForm({ slug, options, results, leaders, voters, name }: Prop
       <Field
         label="Your name"
         name="name"
-        defaultValue={input?.name ?? name}
+        defaultValue={input?.name ?? mine?.name ?? name}
         error={errors.name}
         maxLength={LIMITS.name}
         autoComplete="given-name"
       />
       <button type="submit" className="button" disabled={pending}>
-        {pending ? "Saving…" : "Save my vote"}
+        {pending ? "Saving…" : mine ? "Update my vote" : "Save my vote"}
       </button>
-      <p role="status">{saved && "Your vote is in."}</p>
+      <p role="status">{saved && "Your vote is in. You can change it here any time."}</p>
     </form>
   );
 }
