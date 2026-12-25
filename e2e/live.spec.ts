@@ -10,6 +10,7 @@ test("votes, the wheel and the decision appear on open pages", async ({ newPhone
 
   await vote(await newPhone(), url, "Zara", ["Bowling", "Chai and paratha"]);
   await expect(ali.getByText("Works for 2 of 2")).toHaveCount(2, { timeout: 15_000 });
+  await expect(ali.getByRole("status").filter({ hasText: "It’s a tie between" })).toBeVisible();
   await expect(ali.getByLabel("Say something to the group")).toHaveValue("half a sent");
   await expect(
     ali.getByRole("radiogroup", { name: /Hawke/ }).getByRole("radio", { name: "Maybe" }),
