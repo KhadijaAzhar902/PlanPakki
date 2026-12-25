@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { confirmPlan, getPlan, isHost } from "@/lib/plans";
+import { changeDetails, confirmPlan, getPlan, isHost } from "@/lib/plans";
 import { bowling, chai, savePlan, testDb } from "./helpers";
 
 test("loads a plan with its options in order", async () => {
@@ -47,4 +47,18 @@ test("a plan cannot be settled on an option of another plan", async () => {
   const other = await savePlan(db);
   expect(await confirmPlan(db, plan, other.plan.options[0]?.id ?? "")).toBe(false);
   expect((await getPlan(db, plan.slug))?.confirmed).toBeNull();
+});
+
+test("the details of one plan can be corrected", async () => {
+  const db = await testDb();
+  const { plan } = await savePlan(db);
+  const other = await savePlan(db);
+  await changeDetails(db, plan, { title: "Eid", hostName: "Sana K.", note: "" });
+  expect(await getPlan(db, plan.slug)).toEqual({
+    ...plan,
+    title: "Eid",
+    hostName: "Sana K.",
+    note: "",
+  });
+  expect(await getPlan(db, other.plan.slug)).toEqual(other.plan);
 });

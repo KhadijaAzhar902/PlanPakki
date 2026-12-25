@@ -1,7 +1,7 @@
 import type { Client } from "@libsql/client";
 import { hashToken, isSlug, newId, newSlug, newToken } from "./ids";
 import type { Kind } from "./kinds";
-import type { NewOption, NewPlan } from "./validate";
+import type { Details, NewOption, NewPlan } from "./validate";
 
 export type Option = NewOption & { id: string };
 export type Plan = {
@@ -93,4 +93,11 @@ export async function confirmPlan(db: Client, plan: Plan, optionId: string): Pro
     args: [optionId, plan.id, optionId],
   });
   return rowsAffected === 1;
+}
+
+export async function changeDetails(db: Client, plan: Plan, details: Details): Promise<void> {
+  await db.execute({
+    sql: "UPDATE plans SET title = ?, host_name = ?, note = ? WHERE id = ?",
+    args: [details.title, details.hostName, details.note, plan.id],
+  });
 }
