@@ -59,6 +59,13 @@ export function isBlank(option: OptionInput): boolean {
   return ![option.title, option.place, option.date, option.time, option.cost].some((v) => v.trim());
 }
 
+/** Reads an amount per person. Returns a message when it cannot be used. */
+export function checkCost(input: string): number | string {
+  const cost = parsePkr(input);
+  if (cost === null) return "Write an amount like 1500, or 0 if it is free.";
+  return cost > LIMITS.cost ? "That is too much for one person." : cost;
+}
+
 export function checkOption(input: OptionInput, now?: number): Checked<NewOption> {
   const errors: Errors = {};
   const title = text(errors, "title", input.title, LIMITS.title, "What would you do?");
@@ -67,10 +74,9 @@ export function checkOption(input: OptionInput, now?: number): Checked<NewOption
   if (!isDate(input.date)) errors.date = "Pick a date.";
   else if (input.date < today(now)) errors.date = "This date has already passed.";
   if (!isTime(input.time)) errors.time = "Pick a time.";
-  const cost = parsePkr(input.cost);
-  if (cost === null) errors.cost = "Write an amount like 1500, or 0 if it is free.";
-  else if (cost > LIMITS.cost) errors.cost = "That is too much for one person.";
-  if (Object.keys(errors).length > 0 || cost === null) return { ok: false, errors };
+  const cost = checkCost(input.cost);
+  if (typeof cost === "string") errors.cost = cost;
+  if (Object.keys(errors).length > 0 || typeof cost === "string") return { ok: false, errors };
   return { ok: true, value: { kind, title, place, date: input.date, time: input.time, cost } };
 }
 

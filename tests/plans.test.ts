@@ -1,5 +1,13 @@
 import { expect, test } from "vitest";
-import { addOption, changeDetails, confirmPlan, getPlan, isHost, reopenPlan } from "@/lib/plans";
+import {
+  addOption,
+  changeDetails,
+  confirmPlan,
+  getPlan,
+  isHost,
+  reopenPlan,
+  setFinalCost,
+} from "@/lib/plans";
 import { LIMITS } from "@/lib/validate";
 import { bowling, chai, savePlan, testDb } from "./helpers";
 
@@ -91,4 +99,19 @@ test("a settled plan can be opened and settled again", async () => {
   expect((await getPlan(db, plan.slug))?.confirmed).toBeNull();
   expect(await confirmPlan(db, plan, second ?? "")).toBe(true);
   expect((await getPlan(db, plan.slug))?.confirmed).toMatchObject(bowling);
+});
+
+test("the real price belongs to the decision", async () => {
+  const db = await testDb();
+  const { plan } = await savePlan(db);
+  const cost = async () => (await getPlan(db, plan.slug))?.finalCost;
+  await setFinalCost(db, plan, 700);
+  expect(await cost()).toBeNull();
+  await confirmPlan(db, plan, plan.options[0]?.id ?? "");
+  await setFinalCost(db, plan, 0);
+  expect(await cost()).toBe(0);
+  await setFinalCost(db, plan, 700);
+  expect(await cost()).toBe(700);
+  await reopenPlan(db, plan);
+  expect(await cost()).toBeNull();
 });

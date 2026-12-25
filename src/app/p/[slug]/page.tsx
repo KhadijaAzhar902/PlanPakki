@@ -5,6 +5,7 @@ import { ClosedVote } from "@/components/ClosedVote";
 import { ConfirmedPlan } from "@/components/ConfirmedPlan";
 import { ConfirmPanel } from "@/components/ConfirmPanel";
 import { CopyLink } from "@/components/CopyLink";
+import { CostForm } from "@/components/CostForm";
 import { RemoveButton } from "@/components/RemoveButton";
 import { Standing } from "@/components/Standing";
 import { VoteForm } from "@/components/VoteForm";
@@ -48,8 +49,14 @@ export default async function PlanPage({ params }: Props) {
   const leaders = findLeaders(plan.options, results);
   // One leader wins outright. A tie has no winner until the wheel has been spun.
   const winner = leaders.length > 1 ? await getSpin(db, plan, leaders) : (leaders[0] ?? null);
+  // The real price replaces the estimate as soon as the host knows it
+  const settled = plan.confirmed && {
+    ...plan.confirmed,
+    cost: plan.finalCost ?? plan.confirmed.cost,
+  };
   const late = plan.lastDay !== "" && plan.lastDay < today();
   const url = `${await getOrigin()}/p/${plan.slug}`;
+  const share = { url, exact: plan.finalCost !== null };
   return (
     <main className="stack">
       <div>
@@ -57,19 +64,26 @@ export default async function PlanPage({ params }: Props) {
         <p className="quiet">Planned by {plan.hostName}</p>
       </div>
       {plan.note && <p>“{plan.note}”</p>}
-      {plan.confirmed && (
+      {settled && (
         <ConfirmedPlan
           title={plan.title}
-          option={plan.confirmed}
+          option={settled}
+          exact={plan.finalCost !== null}
           options={plan.options}
           results={results}
           voters={voters.length}
           texts={{
-            en: confirmedText(plan, plan.confirmed, url, results.get(plan.confirmed.id), "en"),
-            ur: confirmedText(plan, plan.confirmed, url, results.get(plan.confirmed.id), "ur"),
+            en: confirmedText(plan, settled, share, results.get(settled.id), "en"),
+            ur: confirmedText(plan, settled, share, results.get(settled.id), "ur"),
           }}
           url={url}
         />
+      )}
+      {token && plan.confirmed && (
+        <section className="panel">
+          <h2>Money</h2>
+          <CostForm slug={plan.slug} finalCost={plan.finalCost} />
+        </section>
       )}
       {token && plan.confirmed && (
         <form action={reopen}>

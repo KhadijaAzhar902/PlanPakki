@@ -10,6 +10,8 @@ export type Plan = Details & {
   options: Option[];
   /** The option the host settled on, or null while people are still voting. */
   confirmed: Option | null;
+  /** What each person really pays, or null while there is only an estimate. */
+  finalCost: number | null;
 };
 
 function insertOption(planId: string, position: number, option: NewOption) {
@@ -73,6 +75,7 @@ export async function getPlan(db: Client, slug: string): Promise<Plan | null> {
     note: row.note as string,
     lastDay: row.last_day as string,
     options,
+    finalCost: row.final_cost === null ? null : Number(row.final_cost),
     confirmed: options.find((option) => option.id === row.confirmed_option_id) ?? null,
   };
 }
@@ -186,7 +189,15 @@ export async function deletePlan(db: Client, id: string): Promise<void> {
 
 export async function reopenPlan(db: Client, plan: Plan): Promise<void> {
   await db.execute({
-    sql: "UPDATE plans SET confirmed_option_id = NULL WHERE id = ?",
+    sql: "UPDATE plans SET confirmed_option_id = NULL, final_cost = NULL WHERE id = ?",
     args: [plan.id],
+  });
+}
+
+/** Only a settled plan has a real price. Null goes back to the estimate. */
+export async function setFinalCost(db: Client, plan: Plan, cost: number | null): Promise<void> {
+  await db.execute({
+    sql: "UPDATE plans SET final_cost = ? WHERE id = ? AND confirmed_option_id IS NOT NULL",
+    args: [cost, plan.id],
   });
 }

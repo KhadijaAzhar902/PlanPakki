@@ -11,6 +11,7 @@ import { Ticket } from "./Ticket";
 
 type Props = {
   title: string;
+  exact: boolean;
   option: Option;
   options: Option[];
   results: Map<string, Result>;
@@ -19,14 +20,27 @@ type Props = {
   url: string;
 };
 
-export function ConfirmedPlan({ title, option, options, results, voters, texts, url }: Props) {
+export function ConfirmedPlan({
+  title,
+  exact,
+  option,
+  options,
+  results,
+  voters,
+  texts,
+  url,
+}: Props) {
   const others = options.filter((other) => other.id !== option.id);
   return (
     <>
       <section className={styles.confirmed} aria-label="Confirmed plan">
         <p className={styles.stamp}>Pakki!</p>
         <Ticket option={option}>
-          <GroupCost cost={option.cost} people={results.get(option.id)?.yes.length ?? 0} />
+          <GroupCost
+            exact={exact}
+            cost={option.cost}
+            people={results.get(option.id)?.yes.length ?? 0}
+          />
           <Results result={results.get(option.id)} voters={voters} />
         </Ticket>
       </section>
