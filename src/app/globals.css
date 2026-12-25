@@ -239,3 +239,14 @@ summary {
 .status:empty {
   display: none;
 }
+
+.fold {
+  padding: 0.25rem 1rem;
+  background: color-mix(in srgb, var(--card) 55%, transparent);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.fold[open] {
+  padding-bottom: 1rem;
+}

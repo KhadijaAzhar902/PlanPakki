@@ -1,7 +1,7 @@
 import type { Client } from "@libsql/client";
 import { hashToken, isSlug, newId, newSlug, newToken } from "./ids";
 import type { Kind } from "./kinds";
-import type { Details, NewOption, NewPlan } from "./validate";
+import { type Details, LIMITS, type NewOption, type NewPlan } from "./validate";
 
 export type Option = NewOption & { id: string };
 export type Plan = {
@@ -100,4 +100,18 @@ export async function changeDetails(db: Client, plan: Plan, details: Details): P
     sql: "UPDATE plans SET title = ?, host_name = ?, note = ? WHERE id = ?",
     args: [details.title, details.hostName, details.note, plan.id],
   });
+}
+
+/** Returns false when the plan is settled or has no room for another option. */
+export async function addOption(db: Client, plan: Plan, option: NewOption): Promise<boolean> {
+  const { kind, title, place, date, time, cost } = option;
+  const { rowsAffected } = await db.execute({
+    sql: `INSERT INTO options (id, plan_id, position, kind, title, place, date, time, cost)
+      SELECT ?, plans.id, coalesce(max(position), 0) + 1, ?, ?, ?, ?, ?, ?
+      FROM plans JOIN options ON options.plan_id = plans.id
+      WHERE plans.id = ? AND confirmed_option_id IS NULL
+      GROUP BY plans.id HAVING count(*) < ?`,
+    args: [newId(), kind, title, place, date, time, cost, plan.id, LIMITS.options],
+  });
+  return rowsAffected === 1;
 }

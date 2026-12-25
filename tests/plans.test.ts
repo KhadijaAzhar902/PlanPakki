@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { changeDetails, confirmPlan, getPlan, isHost } from "@/lib/plans";
+import { addOption, changeDetails, confirmPlan, getPlan, isHost } from "@/lib/plans";
+import { LIMITS } from "@/lib/validate";
 import { bowling, chai, savePlan, testDb } from "./helpers";
 
 test("loads a plan with its options in order", async () => {
@@ -61,4 +62,26 @@ test("the details of one plan can be corrected", async () => {
     note: "",
   });
   expect(await getPlan(db, other.plan.slug)).toEqual(other.plan);
+});
+
+test("options can be added until the plan is full", async () => {
+  const db = await testDb();
+  const { plan } = await savePlan(db);
+  const added = [];
+  for (let count = 2; count <= LIMITS.options; count++) added.push(await addOption(db, plan, chai));
+  expect(added).toEqual([true, true, true, true, true, true, false]);
+  const options = (await getPlan(db, plan.slug))?.options ?? [];
+  expect(options.map((option) => option.title).slice(0, 3)).toEqual([
+    chai.title,
+    bowling.title,
+    chai.title,
+  ]);
+  expect(options).toHaveLength(LIMITS.options);
+});
+
+test("a settled plan gets no new options", async () => {
+  const db = await testDb();
+  const { plan } = await savePlan(db);
+  await confirmPlan(db, plan, plan.options[0]?.id ?? "");
+  expect(await addOption(db, plan, chai)).toBe(false);
 });
