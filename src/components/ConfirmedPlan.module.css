@@ -1,0 +1,35 @@
+.confirmed {
+  position: relative;
+  padding-top: 3.25rem;
+}
+
+/* A rubber stamp that overlaps the top corner of the ticket */
+.stamp {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0.5rem;
+  padding: 0 1rem;
+  color: var(--teal);
+  background: var(--page);
+  border: 4px double var(--teal);
+  border-radius: 10px;
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.35;
+  transform: rotate(-7deg);
+  animation: stamp 0.35s 0.25s cubic-bezier(0.3, 0, 0.6, 1) backwards;
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(6deg) scale(2.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp {
+    animation: none;
+  }
+}
