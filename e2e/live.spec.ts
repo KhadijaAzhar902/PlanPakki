@@ -33,3 +33,13 @@ test("the app can be installed", async ({ page, request }) => {
     expect((await request.get(src)).headers()["content-type"], src).toContain(type);
   }
 });
+
+test("the first page lists the plans of this device", async ({ newPhone }) => {
+  const host = await newPhone();
+  await makePlan(host, "Eid lunch");
+  await host.goto("/");
+  await expect(host.getByRole("link", { name: "Eid lunch" })).toBeVisible();
+  const stranger = await newPhone();
+  await stranger.goto("/");
+  await expect(stranger.getByText("Your plans on this device")).toHaveCount(0);
+});

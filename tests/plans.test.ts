@@ -3,6 +3,8 @@ import {
   addOption,
   changeDetails,
   confirmPlan,
+  createPlan,
+  findPlans,
   getPlan,
   isHost,
   reopenPlan,
@@ -114,4 +116,19 @@ test("the real price belongs to the decision", async () => {
   expect(await cost()).toBe(700);
   await reopenPlan(db, plan);
   expect(await cost()).toBeNull();
+});
+
+test("finds the newest of my plans", async () => {
+  const db = await testDb();
+  const input = { title: "One", hostName: "Sana", note: "", lastDay: "", options: [chai, bowling] };
+  const one = await createPlan(db, input, 1);
+  const two = await createPlan(db, { ...input, title: "Two" }, 2);
+  await createPlan(db, { ...input, title: "Not mine" }, 3);
+  const slugs = [one.slug, two.slug, two.slug, "aaaaaaaaaa", "'); DROP TABLE plans; --"];
+  expect(await findPlans(db, slugs)).toEqual([
+    { slug: two.slug, title: "Two", settled: false },
+    { slug: one.slug, title: "One", settled: false },
+  ]);
+  expect(await findPlans(db, slugs, 1)).toHaveLength(1);
+  expect(await findPlans(db, [])).toEqual([]);
 });

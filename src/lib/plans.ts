@@ -203,3 +203,21 @@ export async function setFinalCost(db: Client, plan: Plan, cost: number | null):
     args: [cost, plan.id],
   });
 }
+
+export type PlanLink = { slug: string; title: string; settled: boolean };
+
+/** The newest plans among these. Slugs of plans that no longer exist are ignored. */
+export async function findPlans(db: Client, slugs: string[], max = 10): Promise<PlanLink[]> {
+  const known = [...new Set(slugs.filter(isSlug))].slice(0, 100);
+  if (known.length === 0) return [];
+  const { rows } = await db.execute({
+    sql: `SELECT slug, title, confirmed_option_id IS NOT NULL AS settled FROM plans
+      WHERE slug IN (${known.map(() => "?").join(", ")}) ORDER BY created_at DESC, rowid DESC LIMIT ?`,
+    args: [...known, max],
+  });
+  return rows.map((row) => ({
+    slug: row.slug as string,
+    title: row.title as string,
+    settled: Boolean(row.settled),
+  }));
+}
