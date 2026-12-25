@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import type { Answer } from "@/lib/answers";
 import { confirmPlan, type Plan } from "@/lib/plans";
 import { LIMITS } from "@/lib/validate";
-import { addVote, changeVote, findVoter, getVoters } from "@/lib/votes";
+import { addVote, changeVote, findVoter, getVoters, removeVoter } from "@/lib/votes";
 import { savePlan, testDb } from "./helpers";
 
 /** Answers for the options of a plan, in order. */
@@ -102,4 +102,19 @@ test("nobody can vote or change a vote once the plan is settled", async () => {
   expect(await getVoters(db, plan)).toEqual([
     { id, name: "Ali", answers: answers(plan, "yes", "no") },
   ]);
+});
+
+test("a removed friend can vote again with the same name", async () => {
+  const db = await testDb();
+  const { plan } = await savePlan(db);
+  const other = await savePlan(db);
+  const vote = { name: "Ali", answers: answers(plan, "yes", "no") };
+  await addVote(db, plan, vote);
+  await addVote(db, plan, { ...vote, name: "Zara" });
+  const id = (await getVoters(db, plan))[0]?.id ?? "";
+  await removeVoter(db, other.plan, id);
+  expect(await getVoters(db, plan)).toHaveLength(2);
+  await removeVoter(db, plan, id);
+  expect(await getVoters(db, plan)).toMatchObject([{ name: "Zara", answers: vote.answers }]);
+  expect(await addVote(db, plan, vote)).toHaveProperty("token");
 });
