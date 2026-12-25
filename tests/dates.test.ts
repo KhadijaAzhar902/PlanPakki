@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import {
+  comingWeekend,
   formatDate,
   formatDateUrdu,
   formatTime,
@@ -47,4 +48,10 @@ test("writes dates and times in Roman Urdu", () => {
     "shaam 7:30 baje",
     "raat 8:00 baje",
   ]);
+});
+
+test("offers the coming weekend, including today", () => {
+  expect(comingWeekend("2027-06-09")).toEqual(["2027-06-11", "2027-06-12", "2027-06-13"]);
+  expect(comingWeekend("2027-06-12")).toEqual(["2027-06-12", "2027-06-13", "2027-06-18"]);
+  expect(comingWeekend("2027-12-30")).toEqual(["2027-12-31", "2028-01-01", "2028-01-02"]);
 });

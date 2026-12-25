@@ -46,3 +46,20 @@
   grid-template-columns: 1fr 1fr;
   gap: 0.75rem;
 }
+
+.weekend {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.375rem;
+}
+
+.weekend button {
+  min-height: 2.75rem;
+  padding: 0;
+  color: inherit;
+  background: var(--marigold-soft);
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  cursor: pointer;
+}
