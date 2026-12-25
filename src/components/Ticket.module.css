@@ -1,0 +1,43 @@
+/* A paper ticket: a stub on the left, and a notch at both ends of the tear line */
+.ticket {
+  --stub: 4.25rem;
+  --notch: 9px;
+  display: grid;
+  grid-template-columns: var(--stub) 1fr;
+  background: var(--card);
+  border-radius: var(--radius);
+  mask:
+    radial-gradient(circle var(--notch) at var(--stub) 0, transparent 98%, #000) top / 100% 51%
+    no-repeat,
+    radial-gradient(circle var(--notch) at var(--stub) 100%, transparent 98%, #000) bottom / 100%
+    51% no-repeat;
+}
+
+.stub {
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  background: var(--marigold-soft);
+  border-right: 2px dashed var(--line);
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.body {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.875rem 1rem;
+}
+
+.body h3 {
+  font-size: 1.1875rem;
+  line-height: 1.2;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  font-weight: 700;
+}
