@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { field, readVote } from "@/lib/form";
+import { setPaid } from "@/lib/payments";
 import { confirmPlan, getPlan, reopenPlan, setFinalCost } from "@/lib/plans";
 import { isAllowed, TOO_MANY } from "@/lib/rate-limit";
 import { planOfHost, rememberVoter, voterId } from "@/lib/session";
@@ -75,4 +76,11 @@ export async function saveCost(_: CostState, form: FormData): Promise<CostState>
   await setFinalCost(await getDb(), plan, cost);
   revalidatePath(`/p/${plan.slug}`);
   return { cost: input, errors: {}, saved: true };
+}
+
+export async function markPaid(form: FormData): Promise<void> {
+  const plan = await planOfHost(field(form, "slug"));
+  if (!plan) return;
+  await setPaid(await getDb(), plan, field(form, "voter"), field(form, "paid") === "yes");
+  revalidatePath(`/p/${plan.slug}`);
 }

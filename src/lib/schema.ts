@@ -58,4 +58,5 @@ export const migrations: string[][] = [
   ],
   ["ALTER TABLE plans ADD COLUMN last_day TEXT NOT NULL DEFAULT ''"],
   ["ALTER TABLE plans ADD COLUMN final_cost INTEGER CHECK (final_cost >= 0)"],
+  ["ALTER TABLE voters ADD COLUMN paid INTEGER NOT NULL DEFAULT 0"],
 ];

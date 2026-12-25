@@ -6,6 +6,7 @@ import { ConfirmedPlan } from "@/components/ConfirmedPlan";
 import { ConfirmPanel } from "@/components/ConfirmPanel";
 import { CopyLink } from "@/components/CopyLink";
 import { CostForm } from "@/components/CostForm";
+import { Payments } from "@/components/Payments";
 import { RemoveButton } from "@/components/RemoveButton";
 import { Standing } from "@/components/Standing";
 import { VoteForm } from "@/components/VoteForm";
@@ -14,6 +15,7 @@ import { Wheel } from "@/components/Wheel";
 import { formatDate, today } from "@/lib/dates";
 import { getDb } from "@/lib/db";
 import { getOrigin } from "@/lib/origin";
+import { getPayers } from "@/lib/payments";
 import { hostToken, loadPlan, voterId } from "@/lib/session";
 import { getSpin } from "@/lib/spins";
 import { countVotes, findLeaders } from "@/lib/tally";
@@ -54,6 +56,7 @@ export default async function PlanPage({ params }: Props) {
     ...plan.confirmed,
     cost: plan.finalCost ?? plan.confirmed.cost,
   };
+  const payers = token ? await getPayers(db, plan) : [];
   const late = plan.lastDay !== "" && plan.lastDay < today();
   const url = `${await getOrigin()}/p/${plan.slug}`;
   const share = { url, exact: plan.finalCost !== null };
@@ -83,6 +86,7 @@ export default async function PlanPage({ params }: Props) {
         <section className="panel">
           <h2>Money</h2>
           <CostForm slug={plan.slug} finalCost={plan.finalCost} />
+          <Payments slug={plan.slug} payers={payers} cost={settled?.cost ?? 0} />
         </section>
       )}
       {token && plan.confirmed && (
