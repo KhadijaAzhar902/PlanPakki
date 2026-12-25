@@ -58,3 +58,15 @@ export function confirmedText(
   ];
   return [`✅ *${plan.title}: plan pakki!*`, "", ...facts.filter(Boolean), "", url].join("\n");
 }
+
+export function paymentText(
+  plan: { title: string },
+  names: string[],
+  cost: number,
+  language: Language,
+): string {
+  const amount = formatPkr(cost);
+  return language === "ur"
+    ? `💸 *${plan.title}*\n${names.join(", ")}: ${amount} har banda baqi hai. Bhejna mat bhoolna!`
+    : `💸 *${plan.title}*\n${names.join(", ")}: ${amount} each is still open. Please send it soon!`;
+}

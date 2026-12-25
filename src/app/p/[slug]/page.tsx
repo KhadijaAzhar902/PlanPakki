@@ -86,7 +86,7 @@ export default async function PlanPage({ params }: Props) {
         <section className="panel">
           <h2>Money</h2>
           <CostForm slug={plan.slug} finalCost={plan.finalCost} />
-          <Payments slug={plan.slug} payers={payers} cost={settled?.cost ?? 0} />
+          <Payments slug={plan.slug} title={plan.title} payers={payers} cost={settled?.cost ?? 0} />
         </section>
       )}
       {token && plan.confirmed && (

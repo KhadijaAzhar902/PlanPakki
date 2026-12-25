@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { confirmedText, inviteText, whatsappUrl } from "@/lib/whatsapp";
+import { confirmedText, inviteText, paymentText, whatsappUrl } from "@/lib/whatsapp";
 import { bowling, chai } from "./helpers";
 
 const url = "https://planpakki.example/p/abcdefghjk";
@@ -70,4 +70,14 @@ test("a real price is not called an estimate", () => {
       .find((text) => text.startsWith("💸"));
   expect(line("en")).toBe("💸 Rs 300 each");
   expect(line("ur")).toBe("💸 Rs 300 har banda");
+});
+
+test("reminds the people who still have to pay", () => {
+  const names = ["Ali", "Zara"];
+  expect(paymentText({ title: "Weekend" }, names, 1500, "en")).toBe(
+    "💸 *Weekend*\nAli, Zara: Rs 1,500 each is still open. Please send it soon!",
+  );
+  expect(paymentText({ title: "Weekend" }, names, 1500, "ur")).toBe(
+    "💸 *Weekend*\nAli, Zara: Rs 1,500 har banda baqi hai. Bhejna mat bhoolna!",
+  );
 });
