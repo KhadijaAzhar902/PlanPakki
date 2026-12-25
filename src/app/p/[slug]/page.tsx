@@ -13,6 +13,7 @@ import { Payments } from "@/components/Payments";
 import { RemoveButton } from "@/components/RemoveButton";
 import { Standing } from "@/components/Standing";
 import { VoteForm } from "@/components/VoteForm";
+import { VoteTable } from "@/components/VoteTable";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { Wheel } from "@/components/Wheel";
 import { getComments } from "@/lib/comments";
@@ -170,6 +171,7 @@ export default async function PlanPage({ params }: Props) {
           Plan something like this again
         </Link>
       )}
+      <VoteTable options={plan.options} voters={voters} />
       <Comments slug={plan.slug} comments={comments} voterId={mine} host={token !== null} />
     </main>
   );

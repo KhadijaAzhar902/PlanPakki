@@ -1,0 +1,43 @@
+.scroll {
+  overflow-x: auto;
+}
+
+.scroll table {
+  border-collapse: separate;
+  border-spacing: 2px;
+  background: var(--card);
+}
+
+.scroll th,
+.scroll td {
+  min-width: 5.5rem;
+  max-width: 9rem;
+  padding: 0.375rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+.scroll small {
+  display: block;
+  font-weight: 500;
+}
+
+/* The names stay in view while the options scroll past */
+.scroll tr > :first-child {
+  position: sticky;
+  left: 0;
+  background: var(--card);
+}
+
+.yes {
+  background: var(--teal-soft);
+}
+
+.maybe {
+  background: var(--marigold-soft);
+}
+
+.no {
+  color: var(--muted);
+}
