@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { field, readVote } from "@/lib/form";
-import { confirmPlan, getPlan } from "@/lib/plans";
+import { confirmPlan, getPlan, reopenPlan } from "@/lib/plans";
 import { isAllowed, TOO_MANY } from "@/lib/rate-limit";
 import { planOfHost, rememberVoter, voterId } from "@/lib/session";
 import { spin } from "@/lib/spins";
@@ -55,4 +55,11 @@ export async function spinWheel(slug: string): Promise<string | null> {
   if (!plan || plan.confirmed) return null;
   const tied = findLeaders(plan.options, countVotes(plan.options, await getVoters(db, plan)));
   return (await spin(db, plan, tied))?.id ?? null;
+}
+
+export async function reopen(form: FormData): Promise<void> {
+  const plan = await planOfHost(field(form, "slug"));
+  if (!plan) return;
+  await reopenPlan(await getDb(), plan);
+  revalidatePath(`/p/${plan.slug}`);
 }

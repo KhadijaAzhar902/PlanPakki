@@ -5,6 +5,7 @@ import { ClosedVote } from "@/components/ClosedVote";
 import { ConfirmedPlan } from "@/components/ConfirmedPlan";
 import { ConfirmPanel } from "@/components/ConfirmPanel";
 import { CopyLink } from "@/components/CopyLink";
+import { RemoveButton } from "@/components/RemoveButton";
 import { Standing } from "@/components/Standing";
 import { VoteForm } from "@/components/VoteForm";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
@@ -17,6 +18,8 @@ import { getSpin } from "@/lib/spins";
 import { countVotes, findLeaders } from "@/lib/tally";
 import { getVoters } from "@/lib/votes";
 import { confirmedText, inviteText } from "@/lib/whatsapp";
+
+import { reopen } from "./actions";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -64,6 +67,18 @@ export default async function PlanPage({ params }: Props) {
           shareText={confirmedText(plan, plan.confirmed, url)}
           url={url}
         />
+      )}
+      {token && plan.confirmed && (
+        <form action={reopen}>
+          <input type="hidden" name="slug" value={plan.slug} />
+          <RemoveButton
+            label="Change the decision"
+            question="Open the voting again? Friends will no longer see this plan as confirmed."
+          />
+          <p>
+            <Link href={`/p/${plan.slug}/manage`}>Manage or delete this plan</Link>
+          </p>
+        </form>
       )}
       {token && !plan.confirmed && (
         <section className="panel">
