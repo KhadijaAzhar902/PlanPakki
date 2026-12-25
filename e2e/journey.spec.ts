@@ -5,6 +5,8 @@ test("friends vote, the wheel breaks the tie and the plan is shared", async ({ n
   const url = await makePlan(host);
   const ali = await newPhone();
   const zara = await newPhone();
+  // Ali votes again before the phone has heard about the decision
+  await ali.route("**/version", () => {});
   await Promise.all([
     vote(ali, url, "Ali", ["Chai and paratha", "Bowling"]),
     vote(zara, url, "Zara", ["Chai and paratha"]),

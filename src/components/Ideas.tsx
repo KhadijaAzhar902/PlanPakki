@@ -32,9 +32,9 @@ function IdeaForm({ slug }: { slug: string }) {
   );
 }
 
-type Props = { slug: string; ideas: Idea[]; canSuggest: boolean };
+type Props = { slug: string; ideas: Idea[]; canSuggest: boolean; me?: string };
 
-export function Ideas({ slug, ideas, canSuggest }: Props) {
+export function Ideas({ slug, ideas, canSuggest, me }: Props) {
   if (!canSuggest && ideas.length === 0) return null;
   return (
     <section className="stack">
@@ -54,8 +54,8 @@ export function Ideas({ slug, ideas, canSuggest }: Props) {
       {canSuggest && ideas.length < LIMITS.ideas && (
         <details className="fold">
           <summary>Suggest something else</summary>
-          {/* The key empties the form once the idea is in the list */}
-          <IdeaForm key={ideas.length} slug={slug} />
+          {/* The key empties my form once my idea is in the list, but not when others have one */}
+          <IdeaForm key={ideas.filter((idea) => idea.from === me).length} slug={slug} />
         </details>
       )}
     </section>

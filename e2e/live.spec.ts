@@ -1,0 +1,25 @@
+import { answer, expect, makePlan, test, vote } from "./app";
+
+test("votes, the wheel and the decision appear on open pages", async ({ newPhone }) => {
+  const host = await newPhone();
+  const ali = await newPhone();
+  const url = await makePlan(host);
+  await vote(ali, url, "Ali", ["Bowling", "Chai and paratha"]);
+  await ali.getByLabel("Say something to the group").fill("half a sent");
+  await answer(ali, "Hawke's Bay picnic", "Maybe");
+
+  await vote(await newPhone(), url, "Zara", ["Bowling", "Chai and paratha"]);
+  await expect(ali.getByText("Works for 2 of 2")).toHaveCount(2, { timeout: 15_000 });
+  await expect(ali.getByLabel("Say something to the group")).toHaveValue("half a sent");
+  await expect(
+    ali.getByRole("radiogroup", { name: /Hawke/ }).getByRole("radio", { name: "Maybe" }),
+  ).toBeChecked();
+
+  await host.getByRole("button", { name: "Spin the wheel" }).click({ timeout: 15_000 });
+  await expect(ali.getByText(/^The wheel says/)).toBeVisible({ timeout: 25_000 });
+  await host
+    .getByRole("button", { name: /^Confirm / })
+    .first()
+    .click();
+  await expect(ali.getByText("Pakki!", { exact: true })).toBeVisible({ timeout: 15_000 });
+});

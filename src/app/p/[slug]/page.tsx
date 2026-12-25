@@ -8,6 +8,7 @@ import { ConfirmPanel } from "@/components/ConfirmPanel";
 import { CopyLink } from "@/components/CopyLink";
 import { CostForm } from "@/components/CostForm";
 import { Ideas } from "@/components/Ideas";
+import { LiveUpdates } from "@/components/LiveUpdates";
 import { Payments } from "@/components/Payments";
 import { RemoveButton } from "@/components/RemoveButton";
 import { Standing } from "@/components/Standing";
@@ -23,6 +24,7 @@ import { getPayers } from "@/lib/payments";
 import { hostToken, loadPlan, voterId } from "@/lib/session";
 import { getSpin } from "@/lib/spins";
 import { countVotes, findLeaders } from "@/lib/tally";
+import { planVersion } from "@/lib/version";
 import { getVoters } from "@/lib/votes";
 import { confirmedText, inviteText } from "@/lib/whatsapp";
 
@@ -51,6 +53,7 @@ export default async function PlanPage({ params }: Props) {
   const token = await hostToken(plan);
   const voters = await getVoters(db, plan);
   const mine = await voterId(plan);
+  const me = voters.find((voter) => voter.id === mine);
   const results = countVotes(plan.options, voters);
   const leaders = findLeaders(plan.options, results);
   // One leader wins outright. A tie has no winner until the wheel has been spun.
@@ -68,6 +71,7 @@ export default async function PlanPage({ params }: Props) {
   const share = { url, exact: plan.finalCost !== null };
   return (
     <main className="stack">
+      <LiveUpdates slug={plan.slug} version={await planVersion(db, plan)} />
       <div>
         <h1>{plan.title}</h1>
         <p className="quiet">Planned by {plan.hostName}</p>
@@ -154,11 +158,11 @@ export default async function PlanPage({ params }: Props) {
               results={results}
               leaders={leaders}
               voters={voters.length}
-              mine={voters.find((voter) => voter.id === mine)}
+              mine={me}
               name={token ? plan.hostName : undefined}
             />
           )}
-          <Ideas slug={plan.slug} ideas={ideas} canSuggest={mine !== null && !late} />
+          <Ideas slug={plan.slug} ideas={ideas} canSuggest={mine !== null && !late} me={me?.name} />
         </>
       )}
       {plan.confirmed && (
