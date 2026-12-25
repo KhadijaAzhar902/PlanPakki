@@ -15,7 +15,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#c8105f" };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#c8105f" },
+    { media: "(prefers-color-scheme: dark)", color: "#a30d4e" },
+  ],
+};
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // A nonce only works once, so no page can be made ahead of time

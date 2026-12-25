@@ -30,7 +30,13 @@
 }
 
 .rim {
-  fill: var(--ink);
+  fill: #2b1038;
+}
+
+@media (prefers-color-scheme: dark) {
+  .rim {
+    fill: #ffb703;
+  }
 }
 
 .slice {
