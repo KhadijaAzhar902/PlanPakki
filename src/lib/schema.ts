@@ -41,4 +41,12 @@ export const migrations: string[][] = [
     )`,
   ],
   ["ALTER TABLE plans ADD COLUMN confirmed_option_id TEXT REFERENCES options(id)"],
+  [
+    `CREATE TABLE spins (
+      plan_id TEXT NOT NULL REFERENCES plans(id),
+      tie TEXT NOT NULL,
+      winner_id TEXT NOT NULL,
+      PRIMARY KEY (plan_id, tie)
+    )`,
+  ],
 ];
