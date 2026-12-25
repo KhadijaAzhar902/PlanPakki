@@ -161,6 +161,11 @@ export default async function PlanPage({ params }: Props) {
           <Ideas slug={plan.slug} ideas={ideas} canSuggest={mine !== null && !late} />
         </>
       )}
+      {plan.confirmed && (
+        <Link className="button plain" href={`/new?from=${plan.slug}`}>
+          Plan something like this again
+        </Link>
+      )}
       <Comments slug={plan.slug} comments={comments} voterId={mine} host={token !== null} />
     </main>
   );

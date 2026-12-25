@@ -1,4 +1,5 @@
 import type { Kind } from "./kinds";
+import type { Plan } from "./plans";
 import type { OptionInput, PlanInput } from "./validate";
 
 type Template = { label: string; title: string; options: { kind: Kind; title: string }[] };
@@ -61,4 +62,18 @@ export function fromTemplate(name: string): PlanInput | undefined {
       options: template.options.map((option) => ({ ...EMPTY, ...option })),
     }
   );
+}
+
+/** Copies an old plan. The dates are left empty, because they have passed. */
+export function fromPlan(plan: Plan, hostName: string): PlanInput {
+  return {
+    title: plan.title,
+    hostName,
+    note: "",
+    lastDay: "",
+    options: plan.options.map(({ kind, title, place, time, cost }) => ({
+      ...{ kind, title, place, time },
+      ...{ date: "", cost: String(cost) },
+    })),
+  };
 }
