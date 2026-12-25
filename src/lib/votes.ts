@@ -4,7 +4,9 @@ import { hashToken, newId, newToken } from "./ids";
 import type { Plan } from "./plans";
 import { LIMITS } from "./validate";
 
-export type Refusal = "name" | "full";
+export type Refusal = "name" | "full" | "settled";
+
+const OPEN = "EXISTS (SELECT 1 FROM plans WHERE id = ? AND confirmed_option_id IS NULL)";
 
 function nameKey(name: string): string {
   return name.toLocaleLowerCase("en");
@@ -15,10 +17,22 @@ function saveAnswer(voterId: string, optionId: string, answer: Answer) {
     // Joining the tables means that an answer can only be saved for an option of the same plan
     sql: `INSERT INTO votes (voter_id, option_id, answer)
       SELECT voters.id, options.id, ? FROM voters JOIN options USING (plan_id)
-      WHERE voters.id = ? AND options.id = ?
+        JOIN plans ON plans.id = voters.plan_id
+      WHERE voters.id = ? AND options.id = ? AND confirmed_option_id IS NULL
       ON CONFLICT (voter_id, option_id) DO UPDATE SET answer = excluded.answer`,
     args: [answer, voterId, optionId],
   };
+}
+
+/** Nothing was saved, so look for the reason. */
+async function whyRefused(db: Client, plan: Plan, key: string): Promise<Refusal> {
+  const { rows } = await db.execute({
+    sql: `SELECT ${OPEN} AS open,
+      EXISTS (SELECT 1 FROM voters WHERE plan_id = ? AND name_key = ?) AS taken`,
+    args: [plan.id, plan.id, key],
+  });
+  if (!rows[0]?.open) return "settled";
+  return rows[0].taken ? "name" : "full";
 }
 
 export async function addVote(
@@ -35,10 +49,11 @@ export async function addVote(
         sql: `INSERT INTO voters (id, plan_id, token_hash, name, name_key, created_at)
           SELECT ?, ?, ?, ?, ?, ?
           WHERE (SELECT count(*) FROM voters WHERE plan_id = ?) < ?
-            AND NOT EXISTS (SELECT 1 FROM voters WHERE plan_id = ? AND name_key = ?)`,
+            AND NOT EXISTS (SELECT 1 FROM voters WHERE plan_id = ? AND name_key = ?)
+            AND ${OPEN}`,
         args: [
           ...[id, plan.id, hashToken(token), vote.name, key, Date.now()],
-          ...[plan.id, LIMITS.voters, plan.id, key],
+          ...[plan.id, LIMITS.voters, plan.id, key, plan.id],
         ],
       },
       ...Object.entries(vote.answers).map(([option, answer]) => saveAnswer(id, option, answer)),
@@ -46,11 +61,7 @@ export async function addVote(
     "write",
   );
   if (added?.rowsAffected === 1) return { token };
-  const { rows } = await db.execute({
-    sql: "SELECT 1 FROM voters WHERE plan_id = ? AND name_key = ?",
-    args: [plan.id, key],
-  });
-  return { refused: rows.length > 0 ? "name" : "full" };
+  return { refused: await whyRefused(db, plan, key) };
 }
 
 export async function getVoters(db: Client, plan: Plan): Promise<Voter[]> {
@@ -89,17 +100,19 @@ export async function changeVote(
   voterId: string,
   vote: NewVote,
 ): Promise<{ refused?: Refusal }> {
+  const key = nameKey(vote.name);
   const answers = Object.entries(vote.answers);
   const [renamed] = await db.batch(
     [
       {
         // OR IGNORE leaves the row alone when another friend already has this name
-        sql: "UPDATE OR IGNORE voters SET name = ?, name_key = ? WHERE id = ? AND plan_id = ?",
-        args: [vote.name, nameKey(vote.name), voterId, plan.id],
+        sql: `UPDATE OR IGNORE voters SET name = ?, name_key = ?
+          WHERE id = ? AND plan_id = ? AND ${OPEN}`,
+        args: [vote.name, key, voterId, plan.id, plan.id],
       },
       ...answers.map(([option, answer]) => saveAnswer(voterId, option, answer)),
     ],
     "write",
   );
-  return renamed?.rowsAffected === 1 ? {} : { refused: "name" };
+  return renamed?.rowsAffected === 1 ? {} : { refused: await whyRefused(db, plan, key) };
 }

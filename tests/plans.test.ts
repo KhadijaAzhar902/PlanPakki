@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { getPlan, isHost } from "@/lib/plans";
+import { confirmPlan, getPlan, isHost } from "@/lib/plans";
 import { bowling, chai, savePlan, testDb } from "./helpers";
 
 test("loads a plan with its options in order", async () => {
@@ -29,4 +29,22 @@ test("the host token is never stored or loaded in plain text", async () => {
   const { rows } = await db.execute("SELECT * FROM plans");
   expect(JSON.stringify(rows)).not.toContain(hostToken);
   expect(JSON.stringify(plan)).not.toMatch(/hash|token/i);
+});
+
+test("a plan is settled once", async () => {
+  const db = await testDb();
+  const { plan } = await savePlan(db);
+  const [first, second] = plan.options.map((option) => option.id);
+  expect(plan.confirmed).toBeNull();
+  expect(await confirmPlan(db, plan, first ?? "")).toBe(true);
+  expect(await confirmPlan(db, plan, second ?? "")).toBe(false);
+  expect((await getPlan(db, plan.slug))?.confirmed).toMatchObject(chai);
+});
+
+test("a plan cannot be settled on an option of another plan", async () => {
+  const db = await testDb();
+  const { plan } = await savePlan(db);
+  const other = await savePlan(db);
+  expect(await confirmPlan(db, plan, other.plan.options[0]?.id ?? "")).toBe(false);
+  expect((await getPlan(db, plan.slug))?.confirmed).toBeNull();
 });

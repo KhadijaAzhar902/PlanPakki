@@ -11,6 +11,8 @@ export type Plan = {
   hostName: string;
   note: string;
   options: Option[];
+  /** The option the host settled on, or null while people are still voting. */
+  confirmed: Option | null;
 };
 
 function insertOption(planId: string, position: number, option: NewOption) {
@@ -43,31 +45,33 @@ export async function createPlan(db: Client, plan: NewPlan, now = Date.now()) {
 export async function getPlan(db: Client, slug: string): Promise<Plan | null> {
   if (!isSlug(slug)) return null;
   const found = await db.execute({
-    sql: "SELECT id, slug, title, host_name, note FROM plans WHERE slug = ?",
+    sql: "SELECT id, slug, title, host_name, note, confirmed_option_id FROM plans WHERE slug = ?",
     args: [slug],
   });
   const row = found.rows[0];
   if (!row) return null;
-  const options = await db.execute({
+  const optionRows = await db.execute({
     sql: `SELECT id, kind, title, place, date, time, cost FROM options
       WHERE plan_id = ? ORDER BY position`,
     args: [row.id as string],
   });
+  const options = optionRows.rows.map((option) => ({
+    id: option.id as string,
+    kind: option.kind as Kind,
+    title: option.title as string,
+    place: option.place as string,
+    date: option.date as string,
+    time: option.time as string,
+    cost: Number(option.cost),
+  }));
   return {
     id: row.id as string,
     slug: row.slug as string,
     title: row.title as string,
     hostName: row.host_name as string,
     note: row.note as string,
-    options: options.rows.map((option) => ({
-      id: option.id as string,
-      kind: option.kind as Kind,
-      title: option.title as string,
-      place: option.place as string,
-      date: option.date as string,
-      time: option.time as string,
-      cost: Number(option.cost),
-    })),
+    options,
+    confirmed: options.find((option) => option.id === row.confirmed_option_id) ?? null,
   };
 }
 
@@ -78,4 +82,15 @@ export async function isHost(db: Client, plan: Plan, token: string | undefined):
     args: [plan.id, hashToken(token)],
   });
   return rows.length > 0;
+}
+
+/** Settles the plan. Returns false if it was already settled or the option is not in this plan. */
+export async function confirmPlan(db: Client, plan: Plan, optionId: string): Promise<boolean> {
+  const { rowsAffected } = await db.execute({
+    sql: `UPDATE plans SET confirmed_option_id = ?
+      WHERE id = ? AND confirmed_option_id IS NULL
+        AND EXISTS (SELECT 1 FROM options WHERE id = ? AND plan_id = plans.id)`,
+    args: [optionId, plan.id, optionId],
+  });
+  return rowsAffected === 1;
 }

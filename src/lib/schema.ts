@@ -40,4 +40,5 @@ export const migrations: string[][] = [
       PRIMARY KEY (voter_id, option_id)
     )`,
   ],
+  ["ALTER TABLE plans ADD COLUMN confirmed_option_id TEXT REFERENCES options(id)"],
 ];
