@@ -1,4 +1,5 @@
 import type { Result } from "@/lib/tally";
+import { Friend } from "./Friend";
 import styles from "./Results.module.css";
 
 type Props = { result?: Result; voters: number };
@@ -18,12 +19,12 @@ export function Results({ result, voters }: Props) {
         <ul>
           {yes.map((name) => (
             <li key={name} className={styles.yes}>
-              {name}
+              <Friend name={name} />
             </li>
           ))}
           {maybe.map((name) => (
             <li key={name} className={styles.maybe}>
-              {name}: maybe
+              <Friend name={name} />: maybe
             </li>
           ))}
         </ul>
