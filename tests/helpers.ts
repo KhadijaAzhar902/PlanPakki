@@ -32,7 +32,13 @@ export const bowling = {
 
 /** Saves a plan with chai and bowling, or with the given options. */
 export async function savePlan(db: Client, options: NewOption[] = [chai, bowling]) {
-  const input = { title: "Weekend scene", hostName: "Sana", note: "Be on time", options };
+  const input = {
+    title: "Weekend scene",
+    hostName: "Sana",
+    note: "Be on time",
+    lastDay: "",
+    options,
+  };
   const { slug, hostToken } = await createPlan(db, input);
   const plan = await getPlan(db, slug);
   if (!plan) throw new Error("the plan was not saved");

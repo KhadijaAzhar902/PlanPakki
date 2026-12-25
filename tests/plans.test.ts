@@ -54,13 +54,9 @@ test("the details of one plan can be corrected", async () => {
   const db = await testDb();
   const { plan } = await savePlan(db);
   const other = await savePlan(db);
-  await changeDetails(db, plan, { title: "Eid", hostName: "Sana K.", note: "" });
-  expect(await getPlan(db, plan.slug)).toEqual({
-    ...plan,
-    title: "Eid",
-    hostName: "Sana K.",
-    note: "",
-  });
+  const details = { title: "Eid", hostName: "Sana K.", note: "", lastDay: "2027-05-07" };
+  await changeDetails(db, plan, details);
+  expect(await getPlan(db, plan.slug)).toEqual({ ...plan, ...details });
   expect(await getPlan(db, other.plan.slug)).toEqual(other.plan);
 });
 

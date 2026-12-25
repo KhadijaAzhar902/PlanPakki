@@ -56,4 +56,5 @@ export const migrations: string[][] = [
       count INTEGER NOT NULL
     )`,
   ],
+  ["ALTER TABLE plans ADD COLUMN last_day TEXT NOT NULL DEFAULT ''"],
 ];

@@ -15,7 +15,13 @@ export const LIMITS = {
 
 /** What someone typed, before any checks. */
 export type OptionInput = Record<"kind" | "title" | "place" | "date" | "time" | "cost", string>;
-export type Details = { title: string; hostName: string; note: string };
+export type Details = {
+  title: string;
+  hostName: string;
+  note: string;
+  /** The last day to vote, or empty when voting has no end. */
+  lastDay: string;
+};
 export type PlanInput = Details & { options: OptionInput[] };
 
 /** What is safe to save. */
@@ -79,8 +85,10 @@ export function checkDetails(input: Details): Checked<Details> {
     "Tell friends who you are.",
   );
   const note = text(errors, "note", input.note, LIMITS.note);
+  const lastDay = input.lastDay.trim();
+  if (lastDay && !isDate(lastDay)) errors.lastDay = "Pick a date, or leave this empty.";
   if (Object.keys(errors).length > 0) return { ok: false, errors };
-  return { ok: true, value: { title, hostName, note } };
+  return { ok: true, value: { title, hostName, note, lastDay } };
 }
 
 export function checkPlan(input: PlanInput, now?: number): Checked<NewPlan> {

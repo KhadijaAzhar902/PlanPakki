@@ -22,6 +22,7 @@ export function readDetails(form: FormData): Details {
     title: field(form, "title"),
     hostName: field(form, "hostName"),
     note: field(form, "note"),
+    lastDay: field(form, "lastDay"),
   };
 }
 
