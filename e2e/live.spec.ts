@@ -43,3 +43,20 @@ test("the first page lists the plans of this device", async ({ newPhone }) => {
   await stranger.goto("/");
   await expect(stranger.getByText("Your plans on this device")).toHaveCount(0);
 });
+
+test("a vote survives a lost connection", async ({ browser }) => {
+  // Without the usual fixture, because the browser reports the lost connection as an error
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const url = await makePlan(page);
+  await page.goto(url);
+  await answer(page, "Bowling", "Yes");
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Save my vote" }).click();
+  await expect(page.getByText("There is no connection right now.")).toBeVisible();
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Save my vote" }).click();
+  await expect(page.getByText("Your vote is in.")).toBeVisible();
+  await expect(page.getByText("Bowling works for the most people.")).toBeVisible();
+  await context.close();
+});
