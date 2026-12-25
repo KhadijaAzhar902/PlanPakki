@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CopyLink } from "@/components/CopyLink";
 import { Ticket } from "@/components/Ticket";
+import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { getOrigin } from "@/lib/origin";
 import { hostToken, loadPlan } from "@/lib/session";
+import { inviteText } from "@/lib/whatsapp";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -28,6 +30,7 @@ export default async function PlanPage({ params }: Props) {
         <section className="panel">
           <h2>Get your friends to vote</h2>
           <p>Anyone with this link can vote. They do not need an account.</p>
+          <WhatsAppLink text={inviteText(plan, url)}>Invite on WhatsApp</WhatsAppLink>
           <CopyLink label="Link for friends" url={url} />
         </section>
       )}

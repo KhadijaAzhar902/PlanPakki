@@ -214,3 +214,8 @@ a {
 .copy p:empty {
   display: none;
 }
+
+.button.whatsapp {
+  background: var(--teal);
+  border-color: var(--teal);
+}
