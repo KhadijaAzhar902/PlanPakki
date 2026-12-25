@@ -1,0 +1,33 @@
+import { cookies, headers } from "next/headers";
+import { cache } from "react";
+import { getDb } from "./db";
+import { getPlan, isHost, type Plan } from "./plans";
+
+const HALF_A_YEAR = 180 * 24 * 60 * 60;
+
+export async function isHttps(): Promise<boolean> {
+  const proto = (await headers()).get("x-forwarded-proto") ?? "";
+  return proto.split(",")[0]?.trim() === "https";
+}
+
+async function remember(name: string, token: string) {
+  (await cookies()).set(name, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: await isHttps(),
+    path: "/",
+    maxAge: HALF_A_YEAR,
+  });
+}
+
+export async function rememberHost(slug: string, token: string) {
+  await remember(`host_${slug}`, token);
+}
+
+export async function hostToken(plan: Plan): Promise<string | null> {
+  const token = (await cookies()).get(`host_${plan.slug}`)?.value;
+  return token && (await isHost(await getDb(), plan, token)) ? token : null;
+}
+
+/** Loads a plan once per request, however many components ask for it. */
+export const loadPlan = cache(async (slug: string) => getPlan(await getDb(), slug));
