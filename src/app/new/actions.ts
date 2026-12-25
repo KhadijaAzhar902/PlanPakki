@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { readPlan } from "@/lib/form";
 import { createPlan } from "@/lib/plans";
+import { isAllowed, TOO_MANY } from "@/lib/rate-limit";
 import { rememberHost } from "@/lib/session";
 import { checkPlan, type Errors, type PlanInput } from "@/lib/validate";
 
@@ -13,6 +14,7 @@ export async function create(_: CreateState, form: FormData): Promise<CreateStat
   const input = readPlan(form);
   const checked = checkPlan(input);
   if (!checked.ok) return { input, errors: checked.errors };
+  if (!(await isAllowed("create"))) return { input, errors: { form: TOO_MANY } };
   const { slug, hostToken } = await createPlan(await getDb(), checked.value);
   await rememberHost(slug, hostToken);
   redirect(`/p/${slug}`);

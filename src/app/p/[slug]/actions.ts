@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { field, readVote } from "@/lib/form";
 import { confirmPlan, getPlan } from "@/lib/plans";
+import { isAllowed, TOO_MANY } from "@/lib/rate-limit";
 import { planOfHost, rememberVoter, voterId } from "@/lib/session";
 import { spin } from "@/lib/spins";
 import { countVotes, findLeaders } from "@/lib/tally";
@@ -26,6 +27,7 @@ export async function vote(_: VoteState, form: FormData): Promise<VoteState> {
   const input = readVote(form, ids);
   const checked = checkVote(input, ids);
   if (!checked.ok) return { input, errors: checked.errors };
+  if (!(await isAllowed("vote", plan.slug))) return { input, errors: { form: TOO_MANY } };
   const voter = await voterId(plan);
   const result = voter
     ? await changeVote(db, plan, voter, checked.value)

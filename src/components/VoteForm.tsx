@@ -56,6 +56,11 @@ export function VoteForm({ slug, options, results, leaders, voters, mine, name }
         maxLength={LIMITS.name}
         autoComplete="given-name"
       />
+      {errors.form && (
+        <p className="error" role="alert">
+          {errors.form}
+        </p>
+      )}
       <button type="submit" className="button" disabled={pending}>
         {pending ? "Saving…" : mine ? "Update my vote" : "Save my vote"}
       </button>
