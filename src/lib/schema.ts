@@ -23,4 +23,21 @@ export const migrations: string[][] = [
     )`,
     "CREATE INDEX options_by_plan ON options(plan_id, position)",
   ],
+  [
+    `CREATE TABLE voters (
+      id TEXT PRIMARY KEY,
+      plan_id TEXT NOT NULL REFERENCES plans(id),
+      token_hash TEXT NOT NULL,
+      name TEXT NOT NULL,
+      name_key TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      UNIQUE (plan_id, name_key)
+    )`,
+    `CREATE TABLE votes (
+      voter_id TEXT NOT NULL REFERENCES voters(id),
+      option_id TEXT NOT NULL REFERENCES options(id),
+      answer TEXT NOT NULL CHECK (answer IN ('yes', 'maybe', 'no')),
+      PRIMARY KEY (voter_id, option_id)
+    )`,
+  ],
 ];
