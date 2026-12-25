@@ -1,3 +1,4 @@
+import { ANSWERS, type Answers, type NewVote } from "./answers";
 import { isDate, isTime, today } from "./dates";
 import { isKind, type Kind } from "./kinds";
 import { parsePkr } from "./money";
@@ -94,4 +95,16 @@ export function checkPlan(input: PlanInput, now?: number): Checked<NewPlan> {
   if (filled > LIMITS.options) errors.options = `Keep it to ${LIMITS.options} options.`;
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return { ok: true, value: { title, hostName, note, options } };
+}
+
+export type VoteInput = { name: string; answers: Record<string, string> };
+
+export function checkVote(input: VoteInput, optionIds: string[]): Checked<NewVote> {
+  const errors: Errors = {};
+  const name = text(errors, "name", input.name, LIMITS.name, "Write your name.");
+  const answers: Answers = {};
+  for (const id of optionIds) answers[id] = ANSWERS.find((a) => a === input.answers[id]) ?? "no";
+  if (!optionIds.some((id) => input.answers[id])) errors.answers = "Answer at least one option.";
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  return { ok: true, value: { name, answers } };
 }

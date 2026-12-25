@@ -1,4 +1,4 @@
-import { LIMITS, type OptionInput, type PlanInput } from "./validate";
+import { LIMITS, type OptionInput, type PlanInput, type VoteInput } from "./validate";
 
 /** Form values can also be files, so anything that is not text counts as empty. */
 export function field(form: FormData, name: string): string {
@@ -28,5 +28,12 @@ export function readPlan(form: FormData): PlanInput {
     hostName: field(form, "hostName"),
     note: field(form, "note"),
     options,
+  };
+}
+
+export function readVote(form: FormData, optionIds: string[]): VoteInput {
+  return {
+    name: field(form, "name"),
+    answers: Object.fromEntries(optionIds.map((id) => [id, field(form, `answer.${id}`)])),
   };
 }
