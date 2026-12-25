@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CopyLink } from "@/components/CopyLink";
+import { Standing } from "@/components/Standing";
 import { VoteForm } from "@/components/VoteForm";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { getDb } from "@/lib/db";
 import { getOrigin } from "@/lib/origin";
 import { hostToken, loadPlan } from "@/lib/session";
-import { countVotes } from "@/lib/tally";
+import { countVotes, findLeaders } from "@/lib/tally";
 import { getVoters } from "@/lib/votes";
 import { inviteText } from "@/lib/whatsapp";
 
@@ -23,6 +24,7 @@ export default async function PlanPage({ params }: Props) {
   const token = await hostToken(plan);
   const voters = await getVoters(await getDb(), plan);
   const results = countVotes(plan.options, voters);
+  const leaders = findLeaders(plan.options, results);
   const url = `${await getOrigin()}/p/${plan.slug}`;
   return (
     <main className="stack">
@@ -44,10 +46,12 @@ export default async function PlanPage({ params }: Props) {
           </details>
         </section>
       )}
+      <Standing leaders={leaders} voters={voters.length} />
       <VoteForm
         slug={plan.slug}
         options={plan.options}
         results={results}
+        leaders={leaders}
         voters={voters.length}
         name={token ? plan.hostName : undefined}
       />

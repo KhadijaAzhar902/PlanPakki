@@ -14,18 +14,24 @@ type Props = {
   slug: string;
   options: Option[];
   results: Map<string, Result>;
+  leaders: Option[];
   voters: number;
   name?: string;
 };
 
-export function VoteForm({ slug, options, results, voters, name }: Props) {
+export function VoteForm({ slug, options, results, leaders, voters, name }: Props) {
+  const badge = leaders.length > 1 ? "Tied" : "Winning";
   const { state, pending, form } = useKeepForm(vote, { errors: {} });
   const { input, errors, saved } = state;
   return (
     <form {...form} className="stack">
       <input type="hidden" name="slug" value={slug} />
       {options.map((option) => (
-        <Ticket key={option.id} option={option}>
+        <Ticket
+          key={option.id}
+          option={option}
+          badge={leaders.some((leader) => leader.id === option.id) ? badge : undefined}
+        >
           <Results result={results.get(option.id)} voters={voters} />
           <AnswerPicker
             optionId={option.id}

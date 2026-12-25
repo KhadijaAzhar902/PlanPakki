@@ -226,3 +226,12 @@ summary {
   font-weight: 700;
   cursor: pointer;
 }
+
+.standing {
+  padding: 0.75rem 1rem;
+  background: var(--card);
+  border: 2px solid var(--pink);
+  border-radius: var(--radius);
+  font-size: 1.1875rem;
+  line-height: 1.3;
+}
