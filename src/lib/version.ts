@@ -5,8 +5,11 @@ import { hashToken } from "./ids";
 import type { Plan } from "./plans";
 import { getVoters } from "./votes";
 
-/** Changes whenever something changes that everybody can see. Payments are not part of that. */
-export async function planVersion(db: Client, plan: Plan): Promise<string> {
+/**
+ * Everything that everybody with the link can see, and a version that changes whenever any of it
+ * does. Payments are not part of that.
+ */
+export async function loadOverview(db: Client, plan: Plan) {
   const [voters, ideas, comments, spins] = await Promise.all([
     getVoters(db, plan),
     getIdeas(db, plan),
@@ -14,5 +17,10 @@ export async function planVersion(db: Client, plan: Plan): Promise<string> {
     db.execute({ sql: "SELECT tie FROM spins WHERE plan_id = ? ORDER BY tie", args: [plan.id] }),
   ]);
   const ties = spins.rows.map((row) => row.tie);
-  return hashToken(JSON.stringify([plan, voters, ideas, comments, ties])).slice(0, 16);
+  const version = hashToken(JSON.stringify([plan, voters, ideas, comments, ties])).slice(0, 16);
+  return { voters, ideas, comments, version };
+}
+
+export async function planVersion(db: Client, plan: Plan): Promise<string> {
+  return (await loadOverview(db, plan)).version;
 }
