@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { field, readVote } from "@/lib/form";
-import { getPlan } from "@/lib/plans";
-import { rememberVoter, voterId } from "@/lib/session";
+import { confirmPlan, getPlan } from "@/lib/plans";
+import { planOfHost, rememberVoter, voterId } from "@/lib/session";
 import { checkVote, type Errors, type VoteInput } from "@/lib/validate";
 import { addVote, changeVote } from "@/lib/votes";
 
@@ -34,4 +34,11 @@ export async function vote(_: VoteState, form: FormData): Promise<VoteState> {
   if ("token" in result) await rememberVoter(plan.slug, result.token);
   revalidatePath(`/p/${plan.slug}`);
   return { input, errors: {}, saved: true };
+}
+
+export async function confirm(form: FormData): Promise<void> {
+  const plan = await planOfHost(field(form, "slug"));
+  if (!plan) return;
+  await confirmPlan(await getDb(), plan, field(form, "option"));
+  revalidatePath(`/p/${plan.slug}`);
 }

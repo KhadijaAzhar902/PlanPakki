@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ConfirmPanel } from "@/components/ConfirmPanel";
 import { CopyLink } from "@/components/CopyLink";
 import { Standing } from "@/components/Standing";
 import { VoteForm } from "@/components/VoteForm";
@@ -48,6 +49,13 @@ export default async function PlanPage({ params }: Props) {
         </section>
       )}
       <Standing leaders={leaders} voters={voters.length} />
+      {token && voters.length > 0 && (
+        <ConfirmPanel
+          slug={plan.slug}
+          options={plan.options}
+          favourite={leaders.length === 1 ? leaders[0] : undefined}
+        />
+      )}
       <VoteForm
         slug={plan.slug}
         options={plan.options}
