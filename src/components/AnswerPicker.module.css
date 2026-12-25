@@ -1,0 +1,48 @@
+.picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.375rem;
+  margin-top: 0.5rem;
+}
+
+.picker label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.picker input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.picker label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.picker label:has(:checked) {
+  border-color: var(--ink);
+}
+
+.picker [data-answer="yes"]:has(:checked) {
+  color: #ffffff;
+  background: #00695c;
+}
+
+.picker [data-answer="maybe"]:has(:checked) {
+  color: #2b1038;
+  background: var(--marigold);
+}
+
+.picker [data-answer="no"]:has(:checked) {
+  color: var(--card);
+  background: var(--ink);
+}
