@@ -167,3 +167,19 @@ export async function removeOption(db: Client, plan: Plan, id: string): Promise<
   );
   return marked?.rowsAffected === 1;
 }
+
+/** Everything that belongs to a plan, in an order that never leaves a row pointing at nothing. */
+export async function deletePlan(db: Client, id: string): Promise<void> {
+  const ofPlan = (sql: string) => ({ sql, args: [id] });
+  await db.batch(
+    [
+      ofPlan("DELETE FROM spins WHERE plan_id = ?"),
+      ofPlan("DELETE FROM votes WHERE voter_id IN (SELECT id FROM voters WHERE plan_id = ?)"),
+      ofPlan("DELETE FROM voters WHERE plan_id = ?"),
+      ofPlan("UPDATE plans SET confirmed_option_id = NULL WHERE id = ?"),
+      ofPlan("DELETE FROM options WHERE plan_id = ?"),
+      ofPlan("DELETE FROM plans WHERE id = ?"),
+    ],
+    "write",
+  );
+}
