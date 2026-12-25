@@ -3,8 +3,11 @@ import { notFound } from "next/navigation";
 import { CopyLink } from "@/components/CopyLink";
 import { VoteForm } from "@/components/VoteForm";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { getDb } from "@/lib/db";
 import { getOrigin } from "@/lib/origin";
 import { hostToken, loadPlan } from "@/lib/session";
+import { countVotes } from "@/lib/tally";
+import { getVoters } from "@/lib/votes";
 import { inviteText } from "@/lib/whatsapp";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -18,6 +21,8 @@ export default async function PlanPage({ params }: Props) {
   const plan = await loadPlan((await params).slug);
   if (!plan) notFound();
   const token = await hostToken(plan);
+  const voters = await getVoters(await getDb(), plan);
+  const results = countVotes(plan.options, voters);
   const url = `${await getOrigin()}/p/${plan.slug}`;
   return (
     <main className="stack">
@@ -39,7 +44,13 @@ export default async function PlanPage({ params }: Props) {
           </details>
         </section>
       )}
-      <VoteForm slug={plan.slug} options={plan.options} name={token ? plan.hostName : undefined} />
+      <VoteForm
+        slug={plan.slug}
+        options={plan.options}
+        results={results}
+        voters={voters.length}
+        name={token ? plan.hostName : undefined}
+      />
     </main>
   );
 }

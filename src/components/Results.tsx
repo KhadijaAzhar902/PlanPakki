@@ -1,0 +1,34 @@
+import type { Result } from "@/lib/tally";
+import styles from "./Results.module.css";
+
+type Props = { result?: Result; voters: number };
+
+export function Results({ result, voters }: Props) {
+  if (!result || voters === 0) return null;
+  const { yes, maybe, no } = result;
+  return (
+    <div className={styles.results}>
+      <p>
+        Works for{" "}
+        <strong>
+          {yes.length} of {voters}
+        </strong>
+      </p>
+      {yes.length + maybe.length > 0 && (
+        <ul>
+          {yes.map((name) => (
+            <li key={name} className={styles.yes}>
+              {name}
+            </li>
+          ))}
+          {maybe.map((name) => (
+            <li key={name} className={styles.maybe}>
+              {name}: maybe
+            </li>
+          ))}
+        </ul>
+      )}
+      {no.length > 0 && <p className="quiet">Not for {no.join(", ")}</p>}
+    </div>
+  );
+}
