@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { field, readDetails, readOption } from "@/lib/form";
-import { addOption, changeDetails, changeOption } from "@/lib/plans";
+import { addOption, changeDetails, changeOption, removeOption } from "@/lib/plans";
 import { planOfHost } from "@/lib/session";
 import {
   checkDetails,
@@ -48,4 +48,11 @@ export async function saveOption(
   if (!saved) return { input, errors: { form: "This was not possible. Reload the page." } };
   revalidatePath(`/p/${plan.slug}`, "layout");
   return { input, errors: {}, saved: true };
+}
+
+export async function dropOption(form: FormData): Promise<void> {
+  const plan = await planOfHost(field(form, "slug"));
+  if (!plan) return;
+  await removeOption(await getDb(), plan, field(form, "option"));
+  revalidatePath(`/p/${plan.slug}`, "layout");
 }

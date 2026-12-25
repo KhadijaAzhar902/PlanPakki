@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { changeOption, confirmPlan, getPlan } from "@/lib/plans";
+import { addOption, changeOption, confirmPlan, getPlan, removeOption } from "@/lib/plans";
 import { getSpin, spin } from "@/lib/spins";
 import { addVote, getVoters } from "@/lib/votes";
 import { bowling, chai, savePlan, testDb } from "./helpers";
@@ -43,4 +43,20 @@ test("an option of another or a settled plan stays as it is", async () => {
   expect(await load()).toMatchObject([chai, bowling]);
   expect(await votes()).toHaveLength(2);
   expect(await getSpin(db, plan, plan.options)).not.toBeNull();
+});
+
+test("an option disappears together with its votes and spins", async () => {
+  const { db, plan, first, second, load, votes } = await planWithVote();
+  await addOption(db, plan, chai);
+  expect(await removeOption(db, plan, first.id)).toBe(true);
+  expect((await load()).map((option) => option.title)).toEqual([bowling.title, chai.title]);
+  expect(await votes()).toEqual([second.id]);
+  expect((await db.execute("SELECT * FROM spins")).rows).toEqual([]);
+});
+
+test("two options always stay", async () => {
+  const { db, plan, first, load, votes } = await planWithVote();
+  expect(await removeOption(db, plan, first.id)).toBe(false);
+  expect(await load()).toHaveLength(2);
+  expect(await votes()).toHaveLength(2);
 });
