@@ -1,0 +1,35 @@
+.sky {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sky:empty {
+  display: none;
+}
+
+.sky i {
+  position: absolute;
+  top: -1.5rem;
+  width: 0.6rem;
+  height: 1rem;
+  background: #c8105f;
+  border-radius: 2px;
+  animation: fall linear forwards;
+}
+
+.sky i:nth-child(3n) {
+  background: #ffb703;
+}
+
+.sky i:nth-child(3n + 1) {
+  background: #0a8f7e;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(105vh) rotate(var(--turn));
+  }
+}
