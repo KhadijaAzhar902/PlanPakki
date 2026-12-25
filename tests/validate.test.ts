@@ -1,0 +1,66 @@
+import { expect, test } from "vitest";
+import { checkOption, checkPlan, cleanLine, LIMITS } from "@/lib/validate";
+
+const NOW = Date.parse("2027-05-03T12:00:00Z");
+const chai = {
+  kind: "chai",
+  title: "Chai at Quetta Cafe",
+  place: "Gulshan",
+  date: "2027-05-08",
+  time: "18:00",
+  cost: "300",
+};
+const blank = { kind: "food", title: "", place: "", date: "", time: "", cost: "" };
+const plan = { title: "Weekend", hostName: "Sana", note: "", options: [chai, chai] };
+
+test("accepts a good plan and turns the cost into a number", () => {
+  const checked = checkPlan(
+    { ...plan, title: "  Weekend   scene ", options: [chai, blank, chai] },
+    NOW,
+  );
+  expect(checked).toMatchObject({ ok: true, value: { title: "Weekend scene" } });
+  expect(checked.ok && checked.value.options).toEqual([
+    { ...chai, cost: 300 },
+    { ...chai, cost: 300 },
+  ]);
+});
+
+test("reports every problem at once, by field", () => {
+  const bad = { ...chai, title: " ", date: "2027-05-02", time: "", cost: "lots" };
+  const checked = checkPlan({ ...plan, title: "", hostName: "", options: [chai, bad] }, NOW);
+  expect(checked.ok ? [] : Object.keys(checked.errors).sort()).toEqual([
+    "hostName",
+    "options.1.cost",
+    "options.1.date",
+    "options.1.time",
+    "options.1.title",
+    "title",
+  ]);
+});
+
+test("needs two options and allows no more than the limit", () => {
+  const one = checkPlan({ ...plan, options: [chai, blank] }, NOW);
+  expect(one).toMatchObject({ ok: false, errors: { options: expect.stringContaining("two") } });
+  const many = checkPlan({ ...plan, options: Array(LIMITS.options + 1).fill(chai) }, NOW);
+  expect(many).toMatchObject({ ok: false, errors: { options: expect.stringContaining("8") } });
+});
+
+test("today is still allowed", () => {
+  expect(checkOption({ ...chai, date: "2027-05-03" }, NOW).ok).toBe(true);
+});
+
+test("limits length and cost", () => {
+  const checked = checkOption({ ...chai, title: "x".repeat(81), cost: "1000001" }, NOW);
+  expect(checked.ok ? [] : Object.keys(checked.errors).sort()).toEqual(["cost", "title"]);
+});
+
+test("an unknown kind becomes other", () => {
+  expect(checkOption({ ...chai, kind: "__proto__" }, NOW)).toMatchObject({
+    value: { kind: "other" },
+  });
+});
+
+test("removes characters that could disguise a name but keeps Urdu", () => {
+  expect(cleanLine("Sa\u202ena\n\u200b ")).toBe("Sa na");
+  expect(cleanLine(" ثنا  خان ")).toBe("ثنا خان");
+});
