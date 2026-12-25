@@ -35,6 +35,11 @@ export function VoteForm({ slug, options, results, leaders, voters, mine, name }
           option={option}
           badge={leaders.some((leader) => leader.id === option.id) ? badge : undefined}
         >
+          {mine && !mine.answers[option.id] && (
+            <p>
+              <strong>This one is new. Does it work for you?</strong>
+            </p>
+          )}
           <Results result={results.get(option.id)} voters={voters} />
           <AnswerPicker
             optionId={option.id}

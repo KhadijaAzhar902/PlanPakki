@@ -1,16 +1,15 @@
 import type { Answer, Voter } from "./answers";
 import type { Option } from "./plans";
 
-/** The names of the friends behind each answer. */
-export type Result = Record<Answer, string[]>;
+/** The names of the friends behind each answer, and of those who did not answer yet. */
+export type Result = Record<Answer | "open", string[]>;
 
 export function countVotes(options: Option[], voters: Voter[]): Map<string, Result> {
   const results = new Map<string, Result>();
   for (const { id } of options) {
-    const result: Result = { yes: [], maybe: [], no: [] };
+    const result: Result = { yes: [], maybe: [], no: [], open: [] };
     for (const voter of voters) {
-      const answer = voter.answers[id];
-      if (answer) result[answer].push(voter.name);
+      result[voter.answers[id] ?? "open"].push(voter.name);
     }
     results.set(id, result);
   }

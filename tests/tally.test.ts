@@ -25,8 +25,8 @@ function count(...friends: string[]) {
 
 test("lists who gave each answer", () => {
   const { results } = count("ymn", "yyn");
-  expect(results.get("a")).toEqual({ yes: ["Friend 0", "Friend 1"], maybe: [], no: [] });
-  expect(results.get("b")).toEqual({ yes: ["Friend 1"], maybe: ["Friend 0"], no: [] });
+  expect(results.get("a")).toEqual({ yes: ["Friend 0", "Friend 1"], maybe: [], no: [], open: [] });
+  expect(results.get("b")).toEqual({ yes: ["Friend 1"], maybe: ["Friend 0"], no: [], open: [] });
 });
 
 test.each([
@@ -40,4 +40,11 @@ test.each([
   ["an option without answers can still lose", ["yn", "yn"], ["a"]],
 ])("%s", (_, friends, leaders) => {
   expect(count(...friends).leaders).toEqual(leaders);
+});
+
+test("knows who did not answer an option yet", () => {
+  expect(count("yyn", "yn").results.get("c")).toMatchObject({
+    no: ["Friend 0"],
+    open: ["Friend 1"],
+  });
 });
